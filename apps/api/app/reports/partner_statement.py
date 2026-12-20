@@ -25,6 +25,7 @@ _L: dict[str, dict[Language, str]] = {
     "current": {"ar": "الحساب الجاري", "en": "Current account"},
     "loans_to": {"ar": "سلف على الشريك", "en": "Loans to partner"},
     "loans_from": {"ar": "قروض من الشريك", "en": "Loans from partner"},
+    "cars": {"ar": "مستحق من السيارات", "en": "Owed from cars"},
     "net": {"ar": "صافي مركز الشريك", "en": "Net position"},
     "date": {"ar": "التاريخ", "en": "Date"},
     "entry": {"ar": "رقم القيد", "en": "Entry #"},
@@ -38,6 +39,7 @@ _L: dict[str, dict[Language, str]] = {
     "CURRENT": {"ar": "جاري", "en": "Current"},
     "LOAN_TO": {"ar": "سلفة", "en": "Loan to partner"},
     "LOAN_FROM": {"ar": "قرض للمعرض", "en": "Loan from partner"},
+    "CAR": {"ar": "شريك في سيارة", "en": "Car partner"},
 }
 
 
@@ -60,6 +62,7 @@ def _position_rows(position: PartnerPosition) -> list[tuple[str, Decimal]]:
         ("current", position.current),
         ("loans_to", position.loans_to_partner),
         ("loans_from", position.loans_from_partner),
+        ("cars", position.car_partner_balance),
         ("net", position.net),
     ]
 

@@ -147,6 +147,14 @@ export type NotificationItem = Schemas['NotificationOut'];
 export type NotificationPage = Schemas['NotificationPage'];
 export type InstallmentStatement = Schemas['CustomerInstallmentStatement'];
 
+// --- Car partners (D-136, D-137, P-16) ------------------------------------------------
+export type CarPartner = Schemas['CarPartnerOut'];
+export type CarPartnerInput = Schemas['CarPartnerIn'];
+export type CarPartnerTerms = Schemas['CarPartnerTermsIn'];
+export type CarPartnerTxInput = Schemas['CarPartnerTxIn'];
+export type CarPartnerBuyoutInput = Schemas['CarPartnerBuyoutIn'];
+export type CarPartnerPosting = Schemas['PostingResult_CarPartnerOut_'];
+
 // --- Consignment, external showrooms, requests and follow-ups (Phase 6) ---------------
 
 export type ExternalShowroom = Schemas['ExternalShowroomOut'];

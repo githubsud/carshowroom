@@ -43,7 +43,7 @@ from app.domain.sales import (
 from app.domain.schedule import ScheduleRow
 from app.domain.vehicles import VehicleIn
 from app.integrations.einvoice import adapter_for
-from app.services import consignment, customers, distribution, finance, installments, papers, vehicles
+from app.services import car_partners, consignment, customers, distribution, finance, installments, papers, vehicles
 from app.services.posting import engine, rules
 
 _COUNTER = text(
@@ -642,6 +642,7 @@ class _SalePlan:
     plan: InstallmentPlanIn | None
     schedule: list[ScheduleRow]
     consignment: "_ConsignmentSale | None" = None
+    car_partner: car_partners.SaleSettlement | None = None
 
     @property
     def markup(self) -> Decimal:
@@ -823,6 +824,13 @@ def _plan_post(
             description=f"تكلفة {vehicle.label} ({vehicle.stock_no}) — {sale['sale_no']}",
             source_id=sale_id,
         )
+    car_partner = (
+        None
+        if consigned
+        else car_partners.plan_sale(
+            conn, vehicle.id, profit=sale_price - cost, cost=cost, on_installments=plan is not None
+        )
+    )
     return _SalePlan(
         sale=sale,
         vehicle=vehicle,
@@ -837,6 +845,7 @@ def _plan_post(
         plan=plan,
         schedule=schedule,
         consignment=consignment_sale,
+        car_partner=car_partner,
     )
 
 
@@ -910,9 +919,22 @@ def preview_post(conn: Connection, sale_id: UUID, *, with_lines: bool, with_prof
         profit = sale_price - plan.cost
         summary_ar += f" التكلفة {_money(plan.cost, info, 'ar')} والربح {_money(profit, info, 'ar')}."
         summary_en += f" Cost {_money(plan.cost, info, 'en')}, profit {_money(profit, info, 'en')}."
+        if plan.car_partner is not None:
+            summary_ar += " " + _partner_text(plan.car_partner, info, "ar")
+            summary_en += " " + _partner_text(plan.car_partner, info, "en")
     lines = None
     if with_lines:
         lines = finance.preview_lines(conn, plan.sale_draft) + finance.preview_lines(conn, plan.cost_draft)
+        if plan.car_partner is not None:
+            partner_draft = car_partners.settlement_draft(
+                plan.car_partner,
+                vehicle_id=plan.vehicle.id,
+                entry_date=plan.sale["sale_date"],
+                label=plan.vehicle.label,
+                sale_id=sale_id,
+            )
+            if partner_draft is not None:
+                lines += finance.preview_lines(conn, partner_draft)
     return Preview(
         summary_ar=summary_ar,
         summary_en=summary_en,
@@ -922,6 +944,46 @@ def preview_post(conn: Connection, sale_id: UUID, *, with_lines: bool, with_prof
         ],
         warnings=_profit_warnings(sale_price, plan.cost, with_profit and plan.consignment is None),
         lines=lines,
+    )
+
+
+def _partner_text(
+    settlement: car_partners.SaleSettlement, info: finance.TenantInfo, language: Literal["ar", "en"]
+) -> str:
+    """D-137: how the car's profit or loss is split with its partner, in plain words."""
+    split = settlement.split
+    ratio = (split.capital_ratio * 100).quantize(Decimal("0.01"))
+    share = _money(abs(split.partner_share), info, language)
+    paid_in = _money(settlement.capital, info, language)
+    if language == "ar":
+        name = settlement.partner_name_ar
+        if split.profit > 0:
+            management = (
+                f"يأخذ المعرض أولاً {settlement.management_pct}% مقابل الإدارة "
+                f"({_money(split.management_share, info, 'ar')})، ثم "
+                if split.management_share > 0
+                else ""
+            )
+            return (
+                f"الشريك {name} دفع {paid_in} ({ratio}% من التكلفة): {management}يأخذ نصيبه {share} "
+                f"ويبقى للمعرض {_money(split.showroom_share, info, 'ar')}. يُضاف ذلك ومساهمته إلى رصيده."
+            )
+        return f"الشريك {name} دفع {paid_in} ({ratio}% من التكلفة) ويتحمل من الخسارة {share} بقدر حصته من رأس المال."
+    name = settlement.partner_name_en
+    if split.profit > 0:
+        management = (
+            f"the showroom first takes {settlement.management_pct}% for managing "
+            f"({_money(split.management_share, info, 'en')}), then "
+            if split.management_share > 0
+            else ""
+        )
+        return (
+            f"Partner {name} paid in {paid_in} ({ratio}% of the cost): {management}his share is {share} and "
+            f"{_money(split.showroom_share, info, 'en')} stays with the showroom. "
+            "It goes to his balance with his capital."
+        )
+    return (
+        f"Partner {name} paid in {paid_in} ({ratio}% of the cost) and bears {share} of the loss, by his capital share."
     )
 
 
@@ -1030,6 +1092,19 @@ def post_sale(conn: Connection, sale_id: UUID, *, user_id: UUID, with_profit: bo
     gross_profit = (
         plan.consignment.commission if plan.consignment is not None else Decimal(plan.sale["sale_price"]) - plan.cost
     )
+    partner_entry = None
+    if plan.car_partner is not None:
+        partner_entry = car_partners.settle_sale(
+            conn,
+            plan.car_partner,
+            vehicle_id=plan.vehicle.id,
+            sale_id=sale_id,
+            sale_date=plan.sale["sale_date"],
+            cost=plan.cost,
+            label=f"{plan.vehicle.label} ({plan.vehicle.stock_no}) — {plan.sale['sale_no']}",
+        )
+        # The showroom's partners share only what is left after the car's partner (P-16).
+        gross_profit -= plan.car_partner.split.partner_share
     allocation = distribution.allocate_sale(
         conn,
         sale_id=sale_id,
@@ -1068,6 +1143,7 @@ def post_sale(conn: Connection, sale_id: UUID, *, user_id: UUID, with_profit: bo
         journal_entries=[
             EntryRef(id=sale_entry.id, entry_no=sale_entry.entry_no),
             EntryRef(id=cost_entry.id, entry_no=cost_entry.entry_no),
+            *([partner_entry] if partner_entry else []),
             *([allocation] if allocation else []),
         ],
         warnings=warnings,
@@ -1107,6 +1183,7 @@ def _plan_cancel(
     if vehicle.status != "SOLD":
         # Q-30 default: a delivered car's sale is not cancelled.
         raise AppError("SALE_DELIVERED", "The car has been delivered; the sale cannot be cancelled", status_code=409)
+    car_partners.check_cancel(conn, sale_id)
     trade_in_expenses = ZERO
     if sale["trade_in_vehicle_id"] is not None:
         trade_in_expenses = _trade_in_expenses(conn, sale["trade_in_vehicle_id"], Decimal(sale["trade_in_value"]))
@@ -1312,6 +1389,7 @@ def cancel_sale(
     cost_entry = engine.reverse(conn, sale["cost_journal_entry_id"], reason, plan.cancel_date)
     charge_entry = engine.post(conn, plan.trade_in_charge) if plan.trade_in_charge is not None else None
     distribution.reverse_sale_allocation(conn, sale_id, reason, plan.cancel_date)
+    partner_reversal = car_partners.reverse_sale(conn, sale_id, reason, plan.cancel_date)
     conn.execute(
         text(
             """
@@ -1362,6 +1440,7 @@ def cancel_sale(
             EntryRef(id=cancel_entry.id, entry_no=cancel_entry.entry_no),
             EntryRef(id=cost_entry.id, entry_no=cost_entry.entry_no),
             *([EntryRef(id=charge_entry.id, entry_no=charge_entry.entry_no)] if charge_entry else []),
+            *([partner_reversal] if partner_reversal else []),
         ],
         warnings=warnings,
     )

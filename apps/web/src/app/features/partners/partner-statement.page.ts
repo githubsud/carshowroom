@@ -169,6 +169,7 @@ export class PartnerStatementPage implements OnInit {
       { key: 'partners.current', value: position.current },
       { key: 'partners.loansTo', value: position.loans_to_partner },
       { key: 'partners.loansFrom', value: position.loans_from_partner },
+      { key: 'partners.carBalance', value: position.car_partner_balance ?? '0.00' },
       { key: 'partners.net', value: position.net, net: true },
     ];
   }

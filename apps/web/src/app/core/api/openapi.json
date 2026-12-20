@@ -419,6 +419,453 @@
         "title": "BranchOut",
         "type": "object"
       },
+      "CarPartnerBuyoutIn": {
+        "additionalProperties": false,
+        "description": "SHARIA R-8: the showroom buys the partner's share of the car, before an\ninstallment sale, for an agreed price; the price goes to his balance.",
+        "properties": {
+          "buyout_date": {
+            "format": "date",
+            "title": "Buyout Date",
+            "type": "string"
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "maxLength": 1000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes"
+          },
+          "price": {
+            "examples": [
+              "25000.00"
+            ],
+            "pattern": "^-?\\d{1,16}(\\.\\d{1,2})?$",
+            "title": "Price",
+            "type": "string"
+          }
+        },
+        "required": [
+          "buyout_date",
+          "price"
+        ],
+        "title": "CarPartnerBuyoutIn",
+        "type": "object"
+      },
+      "CarPartnerIn": {
+        "additionalProperties": false,
+        "properties": {
+          "is_trader": {
+            "default": false,
+            "title": "Is Trader",
+            "type": "boolean"
+          },
+          "management_share_pct": {
+            "anyOf": [
+              {
+                "exclusiveMaximum": 100.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "pattern": "^(?!^[-+.]*$)[+-]?0*(?:\\d{0,3}|(?=[\\d.]{1,6}0*$)\\d{0,3}\\.\\d{0,2}0*$)",
+                "type": "string"
+              }
+            ],
+            "default": "0",
+            "title": "Management Share Pct"
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "maxLength": 1000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes"
+          },
+          "partner_id": {
+            "format": "uuid",
+            "title": "Partner Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "partner_id"
+        ],
+        "title": "CarPartnerIn",
+        "type": "object"
+      },
+      "CarPartnerOut": {
+        "properties": {
+          "balance": {
+            "examples": [
+              "25000.00"
+            ],
+            "pattern": "^-?\\d{1,16}(\\.\\d{1,2})?$",
+            "title": "Balance",
+            "type": "string"
+          },
+          "capital": {
+            "examples": [
+              "25000.00"
+            ],
+            "pattern": "^-?\\d{1,16}(\\.\\d{1,2})?$",
+            "title": "Capital",
+            "type": "string"
+          },
+          "capital_ratio_pct": {
+            "anyOf": [
+              {
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Capital Ratio Pct"
+          },
+          "car_cost": {
+            "anyOf": [
+              {
+                "examples": [
+                  "25000.00"
+                ],
+                "pattern": "^-?\\d{1,16}(\\.\\d{1,2})?$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Car Cost"
+          },
+          "closed_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Closed On"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "is_trader": {
+            "title": "Is Trader",
+            "type": "boolean"
+          },
+          "management_share_pct": {
+            "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+            "title": "Management Share Pct",
+            "type": "string"
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes"
+          },
+          "partner_id": {
+            "format": "uuid",
+            "title": "Partner Id",
+            "type": "string"
+          },
+          "partner_name_ar": {
+            "title": "Partner Name Ar",
+            "type": "string"
+          },
+          "partner_name_en": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Partner Name En"
+          },
+          "profit_share": {
+            "anyOf": [
+              {
+                "examples": [
+                  "25000.00"
+                ],
+                "pattern": "^-?\\d{1,16}(\\.\\d{1,2})?$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Profit Share"
+          },
+          "sale_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sale Id"
+          },
+          "status": {
+            "enum": [
+              "ACTIVE",
+              "SETTLED",
+              "BOUGHT_OUT"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "stock_no": {
+            "title": "Stock No",
+            "type": "string"
+          },
+          "transactions": {
+            "items": {
+              "$ref": "#/components/schemas/CarPartnerTxOut"
+            },
+            "title": "Transactions",
+            "type": "array"
+          },
+          "vehicle_id": {
+            "format": "uuid",
+            "title": "Vehicle Id",
+            "type": "string"
+          },
+          "vehicle_label": {
+            "title": "Vehicle Label",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "vehicle_id",
+          "stock_no",
+          "vehicle_label",
+          "partner_id",
+          "partner_name_ar",
+          "partner_name_en",
+          "is_trader",
+          "management_share_pct",
+          "status",
+          "notes",
+          "capital",
+          "balance",
+          "sale_id",
+          "profit_share",
+          "closed_on",
+          "transactions"
+        ],
+        "title": "CarPartnerOut",
+        "type": "object"
+      },
+      "CarPartnerTermsIn": {
+        "additionalProperties": false,
+        "properties": {
+          "is_trader": {
+            "title": "Is Trader",
+            "type": "boolean"
+          },
+          "management_share_pct": {
+            "anyOf": [
+              {
+                "exclusiveMaximum": 100.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "pattern": "^(?!^[-+.]*$)[+-]?0*(?:\\d{0,3}|(?=[\\d.]{1,6}0*$)\\d{0,3}\\.\\d{0,2}0*$)",
+                "type": "string"
+              }
+            ],
+            "title": "Management Share Pct"
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "maxLength": 1000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes"
+          }
+        },
+        "required": [
+          "is_trader",
+          "management_share_pct"
+        ],
+        "title": "CarPartnerTermsIn",
+        "type": "object"
+      },
+      "CarPartnerTxIn": {
+        "additionalProperties": false,
+        "properties": {
+          "amount": {
+            "examples": [
+              "25000.00"
+            ],
+            "pattern": "^-?\\d{1,16}(\\.\\d{1,2})?$",
+            "title": "Amount",
+            "type": "string"
+          },
+          "cash_account_id": {
+            "format": "uuid",
+            "title": "Cash Account Id",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "CONTRIBUTION",
+              "PAYOUT"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "maxLength": 1000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes"
+          },
+          "tx_date": {
+            "format": "date",
+            "title": "Tx Date",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "tx_date",
+          "amount",
+          "cash_account_id"
+        ],
+        "title": "CarPartnerTxIn",
+        "type": "object"
+      },
+      "CarPartnerTxOut": {
+        "properties": {
+          "amount": {
+            "examples": [
+              "25000.00"
+            ],
+            "pattern": "^-?\\d{1,16}(\\.\\d{1,2})?$",
+            "title": "Amount",
+            "type": "string"
+          },
+          "cash_account_id": {
+            "format": "uuid",
+            "title": "Cash Account Id",
+            "type": "string"
+          },
+          "cash_account_name_ar": {
+            "title": "Cash Account Name Ar",
+            "type": "string"
+          },
+          "cash_account_name_en": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cash Account Name En"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "journal_entry_id": {
+            "format": "uuid",
+            "title": "Journal Entry Id",
+            "type": "string"
+          },
+          "journal_entry_no": {
+            "title": "Journal Entry No",
+            "type": "integer"
+          },
+          "kind": {
+            "enum": [
+              "CONTRIBUTION",
+              "PAYOUT"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes"
+          },
+          "tx_date": {
+            "format": "date",
+            "title": "Tx Date",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "tx_date",
+          "amount",
+          "cash_account_id",
+          "cash_account_name_ar",
+          "cash_account_name_en",
+          "notes",
+          "journal_entry_id",
+          "journal_entry_no",
+          "created_at"
+        ],
+        "title": "CarPartnerTxOut",
+        "type": "object"
+      },
       "CashAccountIn": {
         "additionalProperties": false,
         "properties": {
@@ -8050,7 +8497,7 @@
         "type": "object"
       },
       "PartnerPosition": {
-        "description": "A partner's position with the showroom. Net = capital + current account\n+ loans from the partner - loans to the partner (DECISIONS Q-17).",
+        "description": "A partner's position with the showroom. Net = capital + current account\n+ loans from the partner - loans to the partner (DECISIONS Q-17)\n+ what he is owed from cars he was a partner in (2610, D-137).",
         "properties": {
           "capital": {
             "examples": [
@@ -8058,6 +8505,15 @@
             ],
             "pattern": "^-?\\d{1,16}(\\.\\d{1,2})?$",
             "title": "Capital",
+            "type": "string"
+          },
+          "car_partner_balance": {
+            "default": "0.00",
+            "examples": [
+              "25000.00"
+            ],
+            "pattern": "^-?\\d{1,16}(\\.\\d{1,2})?$",
+            "title": "Car Partner Balance",
             "type": "string"
           },
           "current": {
@@ -8195,6 +8651,15 @@
             ],
             "pattern": "^-?\\d{1,16}(\\.\\d{1,2})?$",
             "title": "Capital",
+            "type": "string"
+          },
+          "car_partner_balance": {
+            "default": "0.00",
+            "examples": [
+              "25000.00"
+            ],
+            "pattern": "^-?\\d{1,16}(\\.\\d{1,2})?$",
+            "title": "Car Partner Balance",
             "type": "string"
           },
           "current": {
@@ -8813,6 +9278,33 @@
           "reason"
         ],
         "title": "PlatformTenantUpdate",
+        "type": "object"
+      },
+      "PostingResult_CarPartnerOut_": {
+        "properties": {
+          "document": {
+            "$ref": "#/components/schemas/CarPartnerOut"
+          },
+          "journal_entries": {
+            "items": {
+              "$ref": "#/components/schemas/EntryRef"
+            },
+            "title": "Journal Entries",
+            "type": "array"
+          },
+          "warnings": {
+            "items": {
+              "$ref": "#/components/schemas/PostingWarning"
+            },
+            "title": "Warnings",
+            "type": "array"
+          }
+        },
+        "required": [
+          "document",
+          "journal_entries"
+        ],
+        "title": "PostingResult[CarPartnerOut]",
         "type": "object"
       },
       "PostingResult_ConsignmentOutOut_": {
@@ -15927,7 +16419,8 @@
               "CAPITAL",
               "CURRENT",
               "LOAN_TO",
-              "LOAN_FROM"
+              "LOAN_FROM",
+              "CAR"
             ],
             "title": "Bucket",
             "type": "string"
@@ -24160,6 +24653,74 @@
         ]
       }
     },
+    "/api/v1/partners/{partner_id}/cars": {
+      "get": {
+        "operationId": "partner_cars_api_v1_partners__partner_id__cars_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "partner_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Partner Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Tenant-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Tenant-Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/CarPartnerOut"
+                  },
+                  "title": "Response Partner Cars Api V1 Partners  Partner Id  Cars Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Partner Cars",
+        "tags": [
+          "car partners"
+        ]
+      }
+    },
     "/api/v1/partners/{partner_id}/national-id": {
       "get": {
         "operationId": "reveal_national_id_api_v1_partners__partner_id__national_id_get",
@@ -29090,6 +29651,607 @@
         "summary": "Move Vehicle",
         "tags": [
           "vehicles"
+        ]
+      }
+    },
+    "/api/v1/vehicles/{vehicle_id}/partner": {
+      "delete": {
+        "operationId": "remove_partner_api_v1_vehicles__vehicle_id__partner_delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "vehicle_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Vehicle Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Tenant-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Tenant-Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Remove Partner",
+        "tags": [
+          "car partners"
+        ]
+      },
+      "get": {
+        "operationId": "get_partner_api_v1_vehicles__vehicle_id__partner_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "vehicle_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Vehicle Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Tenant-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Tenant-Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/CarPartnerOut"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "title": "Response Get Partner Api V1 Vehicles  Vehicle Id  Partner Get"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Partner",
+        "tags": [
+          "car partners"
+        ]
+      },
+      "post": {
+        "operationId": "add_partner_api_v1_vehicles__vehicle_id__partner_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "vehicle_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Vehicle Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Tenant-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Tenant-Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CarPartnerIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CarPartnerOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Add Partner",
+        "tags": [
+          "car partners"
+        ]
+      }
+    },
+    "/api/v1/vehicles/{vehicle_id}/partner/buyout": {
+      "post": {
+        "operationId": "buyout_api_v1_vehicles__vehicle_id__partner_buyout_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "vehicle_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Vehicle Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Idempotency-Key"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Tenant-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Tenant-Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CarPartnerBuyoutIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PostingResult_CarPartnerOut_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Buyout",
+        "tags": [
+          "car partners"
+        ]
+      }
+    },
+    "/api/v1/vehicles/{vehicle_id}/partner/buyout/preview": {
+      "post": {
+        "operationId": "preview_buyout_api_v1_vehicles__vehicle_id__partner_buyout_preview_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "vehicle_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Vehicle Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Tenant-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Tenant-Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CarPartnerBuyoutIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Preview"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Preview Buyout",
+        "tags": [
+          "car partners"
+        ]
+      }
+    },
+    "/api/v1/vehicles/{vehicle_id}/partner/terms": {
+      "put": {
+        "operationId": "update_terms_api_v1_vehicles__vehicle_id__partner_terms_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "vehicle_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Vehicle Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Tenant-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Tenant-Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CarPartnerTermsIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CarPartnerOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Update Terms",
+        "tags": [
+          "car partners"
+        ]
+      }
+    },
+    "/api/v1/vehicles/{vehicle_id}/partner/transactions": {
+      "post": {
+        "operationId": "record_transaction_api_v1_vehicles__vehicle_id__partner_transactions_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "vehicle_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Vehicle Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Idempotency-Key"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Tenant-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Tenant-Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CarPartnerTxIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PostingResult_CarPartnerOut_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Record Transaction",
+        "tags": [
+          "car partners"
+        ]
+      }
+    },
+    "/api/v1/vehicles/{vehicle_id}/partner/transactions/preview": {
+      "post": {
+        "operationId": "preview_transaction_api_v1_vehicles__vehicle_id__partner_transactions_preview_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "vehicle_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Vehicle Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Tenant-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Tenant-Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CarPartnerTxIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Preview"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Preview Transaction",
+        "tags": [
+          "car partners"
         ]
       }
     },

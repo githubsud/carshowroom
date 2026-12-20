@@ -4,6 +4,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.routers import (
+    car_partners,
     consignment,
     crm,
     customers,
@@ -102,6 +103,7 @@ def create_app(
     app.include_router(customers.router, prefix=API_PREFIX)
     app.include_router(suppliers.router, prefix=API_PREFIX)
     app.include_router(vehicles.router, prefix=API_PREFIX)
+    app.include_router(car_partners.router, prefix=API_PREFIX)
     app.include_router(sales.router, prefix=API_PREFIX)
     app.include_router(installments.router, prefix=API_PREFIX)
     app.include_router(consignment.router, prefix=API_PREFIX)

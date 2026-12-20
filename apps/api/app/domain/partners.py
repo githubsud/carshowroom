@@ -23,7 +23,7 @@ PartnerTransactionKind = Literal[
     "LOAN_FROM_PARTNER",
     "LOAN_FROM_PARTNER_REPAYMENT",
 ]
-Bucket = Literal["CAPITAL", "CURRENT", "LOAN_TO", "LOAN_FROM"]
+Bucket = Literal["CAPITAL", "CURRENT", "LOAN_TO", "LOAN_FROM", "CAR"]
 
 
 class StrictModel(BaseModel):
@@ -126,12 +126,14 @@ class PartnerTransactionOut(BaseModel):
 
 class PartnerPosition(BaseModel):
     """A partner's position with the showroom. Net = capital + current account
-    + loans from the partner - loans to the partner (DECISIONS Q-17)."""
+    + loans from the partner - loans to the partner (DECISIONS Q-17)
+    + what he is owed from cars he was a partner in (2610, D-137)."""
 
     capital: Money
     current: Money
     loans_to_partner: Money
     loans_from_partner: Money
+    car_partner_balance: Money = Decimal(0)
     net: Money
 
 
@@ -170,6 +172,7 @@ class PartnerSummaryRow(BaseModel):
     current: Money
     loans_to_partner: Money
     loans_from_partner: Money
+    car_partner_balance: Money = Decimal(0)
     net: Money
 
 

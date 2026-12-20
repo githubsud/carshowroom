@@ -32,6 +32,7 @@ import { FinanceService } from '../finance/finance.service';
 import { ConsignOutDialogComponent } from '../consignment/consign-out-dialog.component';
 import { ConsignmentService } from '../consignment/consignment.service';
 import { ExternalSaleDialogComponent } from '../consignment/external-sale-dialog.component';
+import { CarPartnerPanelComponent } from '../partners/car-partner-panel.component';
 import { PartnersService } from '../partners/partners.service';
 import { VehicleMatchesComponent } from '../requests/vehicle-matches.component';
 import { ReservationDialogComponent } from '../sales/reservation-dialog.component';
@@ -93,6 +94,7 @@ const DOC_TYPES: DocumentType[] = [
     ConsignOutDialogComponent,
     ExternalSaleDialogComponent,
     VehicleMatchesComponent,
+    CarPartnerPanelComponent,
   ],
   templateUrl: './vehicle-file.page.html',
   styleUrl: './vehicle-file.page.scss',

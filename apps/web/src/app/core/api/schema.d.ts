@@ -1525,6 +1525,23 @@ export interface paths {
         patch: operations["update_partner_api_v1_partners__partner_id__patch"];
         trace?: never;
     };
+    "/api/v1/partners/{partner_id}/cars": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Partner Cars */
+        get: operations["partner_cars_api_v1_partners__partner_id__cars_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/partners/{partner_id}/national-id": {
         parameters: {
             query?: never;
@@ -2443,6 +2460,110 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/vehicles/{vehicle_id}/partner": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Partner */
+        get: operations["get_partner_api_v1_vehicles__vehicle_id__partner_get"];
+        put?: never;
+        /** Add Partner */
+        post: operations["add_partner_api_v1_vehicles__vehicle_id__partner_post"];
+        /** Remove Partner */
+        delete: operations["remove_partner_api_v1_vehicles__vehicle_id__partner_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/vehicles/{vehicle_id}/partner/buyout": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Buyout */
+        post: operations["buyout_api_v1_vehicles__vehicle_id__partner_buyout_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/vehicles/{vehicle_id}/partner/buyout/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Preview Buyout */
+        post: operations["preview_buyout_api_v1_vehicles__vehicle_id__partner_buyout_preview_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/vehicles/{vehicle_id}/partner/terms": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Update Terms */
+        put: operations["update_terms_api_v1_vehicles__vehicle_id__partner_terms_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/vehicles/{vehicle_id}/partner/transactions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Record Transaction */
+        post: operations["record_transaction_api_v1_vehicles__vehicle_id__partner_transactions_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/vehicles/{vehicle_id}/partner/transactions/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Preview Transaction */
+        post: operations["preview_transaction_api_v1_vehicles__vehicle_id__partner_transactions_preview_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/vehicles/{vehicle_id}/purchase": {
         parameters: {
             query?: never;
@@ -2720,6 +2841,184 @@ export interface components {
             name_ar: string;
             /** Name En */
             name_en: string | null;
+        };
+        /**
+         * CarPartnerBuyoutIn
+         * @description SHARIA R-8: the showroom buys the partner's share of the car, before an
+         *     installment sale, for an agreed price; the price goes to his balance.
+         */
+        CarPartnerBuyoutIn: {
+            /**
+             * Buyout Date
+             * Format: date
+             */
+            buyout_date: string;
+            /** Notes */
+            notes?: string | null;
+            /**
+             * Price
+             * @example 25000.00
+             */
+            price: string;
+        };
+        /** CarPartnerIn */
+        CarPartnerIn: {
+            /**
+             * Is Trader
+             * @default false
+             */
+            is_trader: boolean;
+            /**
+             * Management Share Pct
+             * @default 0
+             */
+            management_share_pct: number | string;
+            /** Notes */
+            notes?: string | null;
+            /**
+             * Partner Id
+             * Format: uuid
+             */
+            partner_id: string;
+        };
+        /** CarPartnerOut */
+        CarPartnerOut: {
+            /**
+             * Balance
+             * @example 25000.00
+             */
+            balance: string;
+            /**
+             * Capital
+             * @example 25000.00
+             */
+            capital: string;
+            /** Capital Ratio Pct */
+            capital_ratio_pct?: string | null;
+            /** Car Cost */
+            car_cost?: string | null;
+            /** Closed On */
+            closed_on: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Is Trader */
+            is_trader: boolean;
+            /** Management Share Pct */
+            management_share_pct: string;
+            /** Notes */
+            notes: string | null;
+            /**
+             * Partner Id
+             * Format: uuid
+             */
+            partner_id: string;
+            /** Partner Name Ar */
+            partner_name_ar: string;
+            /** Partner Name En */
+            partner_name_en: string | null;
+            /** Profit Share */
+            profit_share: string | null;
+            /** Sale Id */
+            sale_id: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "ACTIVE" | "SETTLED" | "BOUGHT_OUT";
+            /** Stock No */
+            stock_no: string;
+            /** Transactions */
+            transactions: components["schemas"]["CarPartnerTxOut"][];
+            /**
+             * Vehicle Id
+             * Format: uuid
+             */
+            vehicle_id: string;
+            /** Vehicle Label */
+            vehicle_label: string;
+        };
+        /** CarPartnerTermsIn */
+        CarPartnerTermsIn: {
+            /** Is Trader */
+            is_trader: boolean;
+            /** Management Share Pct */
+            management_share_pct: number | string;
+            /** Notes */
+            notes?: string | null;
+        };
+        /** CarPartnerTxIn */
+        CarPartnerTxIn: {
+            /**
+             * Amount
+             * @example 25000.00
+             */
+            amount: string;
+            /**
+             * Cash Account Id
+             * Format: uuid
+             */
+            cash_account_id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "CONTRIBUTION" | "PAYOUT";
+            /** Notes */
+            notes?: string | null;
+            /**
+             * Tx Date
+             * Format: date
+             */
+            tx_date: string;
+        };
+        /** CarPartnerTxOut */
+        CarPartnerTxOut: {
+            /**
+             * Amount
+             * @example 25000.00
+             */
+            amount: string;
+            /**
+             * Cash Account Id
+             * Format: uuid
+             */
+            cash_account_id: string;
+            /** Cash Account Name Ar */
+            cash_account_name_ar: string;
+            /** Cash Account Name En */
+            cash_account_name_en: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Journal Entry Id
+             * Format: uuid
+             */
+            journal_entry_id: string;
+            /** Journal Entry No */
+            journal_entry_no: number;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "CONTRIBUTION" | "PAYOUT";
+            /** Notes */
+            notes: string | null;
+            /**
+             * Tx Date
+             * Format: date
+             */
+            tx_date: string;
         };
         /** CashAccountIn */
         CashAccountIn: {
@@ -5440,7 +5739,8 @@ export interface components {
         /**
          * PartnerPosition
          * @description A partner's position with the showroom. Net = capital + current account
-         *     + loans from the partner - loans to the partner (DECISIONS Q-17).
+         *     + loans from the partner - loans to the partner (DECISIONS Q-17)
+         *     + what he is owed from cars he was a partner in (2610, D-137).
          */
         PartnerPosition: {
             /**
@@ -5448,6 +5748,12 @@ export interface components {
              * @example 25000.00
              */
             capital: string;
+            /**
+             * Car Partner Balance
+             * @default 0.00
+             * @example 25000.00
+             */
+            car_partner_balance: string;
             /**
              * Current
              * @example 25000.00
@@ -5514,6 +5820,12 @@ export interface components {
              * @example 25000.00
              */
             capital: string;
+            /**
+             * Car Partner Balance
+             * @default 0.00
+             * @example 25000.00
+             */
+            car_partner_balance: string;
             /**
              * Current
              * @example 25000.00
@@ -5723,6 +6035,14 @@ export interface components {
             subscription_status?: ("TRIAL" | "ACTIVE" | "PAST_DUE" | "SUSPENDED") | null;
             /** Tenant Status */
             tenant_status?: ("ACTIVE" | "ARCHIVED") | null;
+        };
+        /** PostingResult[CarPartnerOut] */
+        PostingResult_CarPartnerOut_: {
+            document: components["schemas"]["CarPartnerOut"];
+            /** Journal Entries */
+            journal_entries: components["schemas"]["EntryRef"][];
+            /** Warnings */
+            warnings?: components["schemas"]["PostingWarning"][];
         };
         /** PostingResult[ConsignmentOutOut] */
         PostingResult_ConsignmentOutOut_: {
@@ -8107,7 +8427,7 @@ export interface components {
              * Bucket
              * @enum {string}
              */
-            bucket: "CAPITAL" | "CURRENT" | "LOAN_TO" | "LOAN_FROM";
+            bucket: "CAPITAL" | "CURRENT" | "LOAN_TO" | "LOAN_FROM" | "CAR";
             /** Description */
             description: string;
             /**
@@ -11940,6 +12260,39 @@ export interface operations {
             };
         };
     };
+    partner_cars_api_v1_partners__partner_id__cars_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Tenant-Id"?: string | null;
+            };
+            path: {
+                partner_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CarPartnerOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     reveal_national_id_api_v1_partners__partner_id__national_id_get: {
         parameters: {
             query?: never;
@@ -14175,6 +14528,294 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["VehicleDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_partner_api_v1_vehicles__vehicle_id__partner_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Tenant-Id"?: string | null;
+            };
+            path: {
+                vehicle_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CarPartnerOut"] | null;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    add_partner_api_v1_vehicles__vehicle_id__partner_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Tenant-Id"?: string | null;
+            };
+            path: {
+                vehicle_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CarPartnerIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CarPartnerOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    remove_partner_api_v1_vehicles__vehicle_id__partner_delete: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Tenant-Id"?: string | null;
+            };
+            path: {
+                vehicle_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    buyout_api_v1_vehicles__vehicle_id__partner_buyout_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "Idempotency-Key"?: string | null;
+                "X-Tenant-Id"?: string | null;
+            };
+            path: {
+                vehicle_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CarPartnerBuyoutIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PostingResult_CarPartnerOut_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    preview_buyout_api_v1_vehicles__vehicle_id__partner_buyout_preview_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Tenant-Id"?: string | null;
+            };
+            path: {
+                vehicle_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CarPartnerBuyoutIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Preview"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_terms_api_v1_vehicles__vehicle_id__partner_terms_put: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Tenant-Id"?: string | null;
+            };
+            path: {
+                vehicle_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CarPartnerTermsIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CarPartnerOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    record_transaction_api_v1_vehicles__vehicle_id__partner_transactions_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "Idempotency-Key"?: string | null;
+                "X-Tenant-Id"?: string | null;
+            };
+            path: {
+                vehicle_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CarPartnerTxIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PostingResult_CarPartnerOut_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    preview_transaction_api_v1_vehicles__vehicle_id__partner_transactions_preview_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Tenant-Id"?: string | null;
+            };
+            path: {
+                vehicle_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CarPartnerTxIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Preview"];
                 };
             };
             /** @description Validation Error */

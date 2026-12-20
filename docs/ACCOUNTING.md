@@ -47,6 +47,7 @@
 | 2400 | Deferred installment sale profit (markup mode only) | أرباح بيع بالتقسيط مؤجلة | Liability | Cr | CUSTOMER | ✓ |
 | 2500 | Taxes payable | ضرائب مستحقة | Liability | Cr | | ✓ (unused until Q-11) |
 | 2600 | Loans from partners | قروض من الشركاء | Liability | Cr | PARTNER | ✓ |
+| 2610 | Car partners' balances (P-16, added 2026-12-20; partner + vehicle) | أرصدة شركاء السيارات | Liability | Cr | PARTNER | ✓ |
 | 2700 | Payable to suppliers | مستحقات للموردين | Liability | Cr | SUPPLIER | ✓ |
 | 3000 | Equity | حقوق الملكية | Equity | Cr | | header |
 | 3100 | Partner capital | رأس مال الشركاء | Equity | Cr | PARTNER | ✓ |
@@ -61,6 +62,7 @@
 | 4300 | Installment sale profit | أرباح البيع بالتقسيط | Income | Cr | CUSTOMER | ✓ |
 | 4900 | Other income | إيرادات أخرى | Income | Cr | | ✓ |
 | 5000 | Cost of vehicles sold | تكلفة السيارات المباعة | Expense | Dr | VEHICLE | ✓ (DECISION: 5000 is postable, as in the spec) |
+| 5100 | Car partners' share of profit (P-16, added 2026-12-20; vehicle + partner) | نصيب شركاء السيارات من الربح | Expense | Dr | VEHICLE | ✓ |
 | 6000 | Expenses | المصروفات | Expense | Dr | | header |
 | 6100 | Commission paid to external showrooms | عمولات المعارض الأخرى | Expense | Dr | VEHICLE + EXTERNAL_SHOWROOM | ✓ |
 | 6210 | Rent | إيجار | Expense | Dr | | ✓ |
@@ -544,6 +546,7 @@ The spec has no rule for each event below. The **candidate treatment** is a prop
 | P-13 | Late fees, early settlement discount (mode b), repossession, bad-debt write-off | Out of MVP scope until requested | G-12, G-13 |
 | P-14 | Consigned-in car sold on installments / deferred: when the consignor's payable becomes due | No candidate | G-10, Q-15 |
 | P-15 | Capital withdrawal (rule 2) and ownership % | No candidate. Percentages stay manual; withdrawal does not change % automatically | Q-19 |
+| P-16 | Partner in one specific car (D-136) | **Approved by the product owner 2026-12-20; implemented (D-137).** The partner pays in: Dr cash / Cr 2610 (partner, car). Cash sale, after rules 12/26: profit P = price − car cost (1300); his capital share r = what he paid in ÷ the car's cost; if P > 0 his share = (P − management % × P) × r, if P < 0 his share = P × r with no management share (SHARIA S-5); Dr 5100 (car, partner) / Cr 2610, the opposite for a loss. Under PER_CAR only P minus his share is allocated to the showroom's partners. Payout: Dr 2610 / Cr cash; a balance earns nothing. Before an installment sale the showroom buys his share for an agreed price (SHARIA R-8): Dr 1300 / Cr 2610 by the price above his capital (the opposite below it); the car is then wholly the showroom's. A cancelled sale reverses his share unless he has been paid | D-136, D-137, Q-44, Q-45 |
 
 ---
 

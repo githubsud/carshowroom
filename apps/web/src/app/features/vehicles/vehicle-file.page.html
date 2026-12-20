@@ -147,6 +147,11 @@
     </section>
   }
 
+  @if (v.ownership_type === 'OWNED') {
+    <app-car-partner-panel [vehicleId]="v.id" [vehicleStatus]="v.status" [ownershipType]="v.ownership_type"
+                           [accounts]="accounts()" [partners]="partners()" (changed)="load()" />
+  }
+
   @if (v.sale; as sale) {
     <section class="card">
       <h2>{{ 'vehicles.sale' | transloco }}</h2>

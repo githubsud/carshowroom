@@ -7,8 +7,8 @@ trade-in, cost recognition), 15 and 27 (installment collected, cheque bounced),
 20, 21 (general expense, transfer), 24 (reversal; the database performs it,
 this mirror is used for previews and cash checks), 30-32 (partner-paid and
 supplier-credit expenses, supplier payment), 10 and 16-19 (consignment in
-and out), and the approved candidates P-01 to P-07. Further rules arrive
-with their phases (BACKLOG).
+and out), the approved candidates P-01 to P-07, and P-16 (car partners,
+D-137). Further rules arrive with their phases (BACKLOG).
 """
 
 from collections.abc import Iterable, Sequence
@@ -1241,6 +1241,118 @@ def opening_equity_clearing(
         source_type="OPENING_EQUITY_CLEARING",
         source_id=source_id,
         lines=(Line(account=Account.system("OPENING_BALANCE_EQUITY"), debit=total), *partner_lines),
+    )
+    draft.validate()
+    return draft
+
+
+# --- Car partners (P-16, approved 2026-12-20; D-137) ---------------------------------------------
+
+
+def car_partner_money(
+    *,
+    kind: Literal["CONTRIBUTION", "PAYOUT"],
+    entry_date: date,
+    amount: Decimal,
+    partner_id: UUID,
+    vehicle_id: UUID,
+    cash: CashAccountRef,
+    description: str,
+    source_id: UUID | None,
+) -> EntryDraft:
+    """P-16. The partner pays in for his share of a car: Dr cash / Cr 2610 (partner, car).
+    He takes money out of his balance: Dr 2610 / Cr cash."""
+    amount = _positive_amount(amount)
+    money_in = kind == "CONTRIBUTION"
+    cash_line = Line(
+        account=cash.account,
+        debit=amount if money_in else ZERO,
+        credit=ZERO if money_in else amount,
+        cash_account_id=cash.cash_account_id,
+    )
+    balance_line = Line(
+        account=Account.system("CAR_PARTNER_BALANCE"),
+        debit=ZERO if money_in else amount,
+        credit=amount if money_in else ZERO,
+        partner_id=partner_id,
+        vehicle_id=vehicle_id,
+    )
+    draft = EntryDraft(
+        entry_date=entry_date,
+        description=description,
+        source_type="CAR_PARTNER_CONTRIBUTION" if money_in else "CAR_PARTNER_PAYOUT",
+        source_id=source_id,
+        lines=(cash_line, balance_line) if money_in else (balance_line, cash_line),
+    )
+    draft.validate()
+    return draft
+
+
+def car_partner_share(
+    *, entry_date: date, vehicle_id: UUID, partner_id: UUID, share: Decimal, description: str, source_id: UUID | None
+) -> EntryDraft:
+    """P-16 at a cash sale: the partner's share of the car's profit,
+    Dr 5100 (car, partner) / Cr 2610 (partner, car); a loss is the opposite."""
+    if share == 0:
+        raise LedgerRuleError("nothing to share")
+    amount = _positive_amount(abs(share))
+    expense = Account.system("CAR_PARTNER_PROFIT_SHARE")
+    balance = Account.system("CAR_PARTNER_BALANCE")
+    if share > 0:
+        lines = (
+            Line(account=expense, debit=amount, vehicle_id=vehicle_id, partner_id=partner_id),
+            Line(account=balance, credit=amount, partner_id=partner_id, vehicle_id=vehicle_id),
+        )
+    else:
+        lines = (
+            Line(account=balance, debit=amount, partner_id=partner_id, vehicle_id=vehicle_id),
+            Line(account=expense, credit=amount, vehicle_id=vehicle_id, partner_id=partner_id),
+        )
+    draft = EntryDraft(
+        entry_date=entry_date,
+        description=description,
+        source_type="CAR_PARTNER_SHARE",
+        source_id=source_id,
+        lines=lines,
+    )
+    draft.validate()
+    return draft
+
+
+def car_partner_buyout(
+    *,
+    entry_date: date,
+    vehicle_id: UUID,
+    partner_id: UUID,
+    difference: Decimal,
+    description: str,
+    source_id: UUID | None,
+) -> EntryDraft:
+    """P-16 / SHARIA R-8: the showroom buys the partner's share of the car for an agreed
+    price. His capital already sits in 2610; the difference between the price and his
+    capital is part of what the car costs the showroom: Dr 1300 / Cr 2610 (the opposite
+    when the price is below his capital)."""
+    if difference == 0:
+        raise LedgerRuleError("nothing to post")
+    amount = _positive_amount(abs(difference))
+    inventory = Account.system("VEHICLE_INVENTORY")
+    balance = Account.system("CAR_PARTNER_BALANCE")
+    if difference > 0:
+        lines = (
+            Line(account=inventory, debit=amount, vehicle_id=vehicle_id),
+            Line(account=balance, credit=amount, partner_id=partner_id, vehicle_id=vehicle_id),
+        )
+    else:
+        lines = (
+            Line(account=balance, debit=amount, partner_id=partner_id, vehicle_id=vehicle_id),
+            Line(account=inventory, credit=amount, vehicle_id=vehicle_id),
+        )
+    draft = EntryDraft(
+        entry_date=entry_date,
+        description=description,
+        source_type="CAR_PARTNER_BUYOUT",
+        source_id=source_id,
+        lines=lines,
     )
     draft.validate()
     return draft

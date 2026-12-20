@@ -43,6 +43,7 @@ _BUCKETS: dict[str, Bucket] = {
     "PARTNER_CURRENT": "CURRENT",
     "PARTNER_LOANS_RECEIVABLE": "LOAN_TO",
     "PARTNER_LOANS_PAYABLE": "LOAN_FROM",
+    "CAR_PARTNER_BALANCE": "CAR",
 }
 
 _TXN_LABELS = {
@@ -284,12 +285,14 @@ def _position(net_credit: dict[str, Decimal]) -> PartnerPosition:
     current = net_credit.get("PARTNER_CURRENT", ZERO)
     loans_to = -net_credit.get("PARTNER_LOANS_RECEIVABLE", ZERO)
     loans_from = net_credit.get("PARTNER_LOANS_PAYABLE", ZERO)
+    cars = net_credit.get("CAR_PARTNER_BALANCE", ZERO)
     return PartnerPosition(
         capital=capital,
         current=current,
         loans_to_partner=loans_to,
         loans_from_partner=loans_from,
-        net=capital + current - loans_to + loans_from,
+        car_partner_balance=cars,
+        net=capital + current - loans_to + loans_from + cars,
     )
 
 
@@ -564,6 +567,7 @@ def summary(conn: Connection, as_of: date | None) -> PartnerSummaryOut:
                 current=position.current,
                 loans_to_partner=position.loans_to_partner,
                 loans_from_partner=position.loans_from_partner,
+                car_partner_balance=position.car_partner_balance,
                 net=position.net,
             )
         )
@@ -582,6 +586,7 @@ def summary(conn: Connection, as_of: date | None) -> PartnerSummaryOut:
         current=total("current"),
         loans_to_partner=total("loans_to_partner"),
         loans_from_partner=total("loans_from_partner"),
+        car_partner_balance=total("car_partner_balance"),
         net=total("net"),
     )
     return PartnerSummaryOut(as_of=on_date, currency_code=info.currency, rows=rows, totals=totals)

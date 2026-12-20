@@ -273,7 +273,17 @@
     "RATE_LIMITED": "Too many requests; try again shortly",
     "REQUEST_TOO_LARGE": "The request is too large",
     "WITHDRAWAL_EXCEEDS_BALANCE": "The amount is more than the partner's net balance in the business; it cannot be withdrawn.",
-    "MARKUP_DISABLED": "Selling on installments above the cash price is off; turn it on in Settings → Policies"
+    "MARKUP_DISABLED": "Selling on installments above the cash price is off; turn it on in Settings → Policies",
+    "CAR_PARTNER_CONSIGNED": "A consigned car belongs to its owner and cannot have a partner.",
+    "CAR_PARTNER_EXISTS": "This car already has a partner (one partner per car).",
+    "CAR_PARTNER_CLOSED": "The partner's share of this car is already settled.",
+    "CAR_PARTNER_HAS_MONEY": "The partner has paid in; buy his share or sell the car instead of removing him.",
+    "CAR_PARTNER_OVER_COST": "The partner cannot pay in more than the car costs.",
+    "CAR_PARTNER_NOT_SETTLED": "The partner is paid after the car is sold or his share is bought.",
+    "CAR_PARTNER_OVERPAYMENT": "This is more than the partner is owed.",
+    "CAR_PARTNER_NO_CAPITAL": "The partner has not paid in; remove him instead.",
+    "CAR_PARTNER_BUYOUT_REQUIRED": "This car has a partner. Buy his share from the car file before selling it on installments.",
+    "CAR_PARTNER_PAID": "The car's partner has already been paid; reverse that payment before cancelling the sale."
   },
   "finance": {
     "cashTitle": "Cash & bank",
@@ -413,7 +423,11 @@
     "CUSTOMER_REFUND": "Customer refund",
     "INSTALLMENT_RECEIPT": "Installment payment",
     "CHEQUE_BOUNCE": "Bounced cheque",
-    "BANK_CHARGES": "Bank charges"
+    "BANK_CHARGES": "Bank charges",
+    "CAR_PARTNER_CONTRIBUTION": "Car partner paid in",
+    "CAR_PARTNER_PAYOUT": "Paid to a car partner",
+    "CAR_PARTNER_SHARE": "Car partner's share of profit",
+    "CAR_PARTNER_BUYOUT": "Car partner's share bought"
   },
   "warnings": {
     "CASH_NEGATIVE": "Warning: “{{name}}” will go negative ({{balanceAfter}}).",
@@ -463,7 +477,9 @@
     "kind_LOAN_TO_PARTNER": "Loan to partner",
     "kind_LOAN_TO_PARTNER_REPAYMENT": "Partner repays loan",
     "kind_LOAN_FROM_PARTNER": "Partner lends the showroom",
-    "kind_LOAN_FROM_PARTNER_REPAYMENT": "Showroom repays partner"
+    "kind_LOAN_FROM_PARTNER_REPAYMENT": "Showroom repays partner",
+    "bucket_CAR": "Cars he is a partner in",
+    "carBalance": "Owed from cars"
   },
   "search": {
     "placeholder": "Search VIN, plate, customer…",
@@ -1167,5 +1183,39 @@
     "loss_ALLOCATE_TO_PARTNERS": "If a period makes a loss, it is charged to the partners by their shares ({{share}}) on their current accounts.",
     "loss_CARRY_FORWARD": "If a period makes a loss, it is carried forward and deducted from later periods' profit before distribution.",
     "sharia": "In Sharia, profit follows the agreed ratio and loss follows each partner's capital, so keep each partner's share here equal to their share of the capital."
+  },
+  "carPartners": {
+    "title": "Partner in this car",
+    "add": "Add a partner in this car",
+    "partner": "Partner",
+    "partnerHint": "Add him first under Partners if he is not listed; he needs no share in the showroom.",
+    "type": "Kind of partner",
+    "trader": "Trader: profit split by the shares only",
+    "notTrader": "Not a trader: the showroom takes a management share first",
+    "managementPct": "Showroom's management share of the profit (%)",
+    "managementHint": "A percentage of the profit only, never a fixed amount. If there is no profit, the showroom takes nothing for managing.",
+    "managementLine": "the showroom takes {{pct}}% of the profit for managing, then the rest is split by the shares",
+    "editTerms": "Change the terms",
+    "remove": "Remove the partner",
+    "save": "Save",
+    "capital": "He paid in",
+    "capitalShare": "His share of the car's cost",
+    "profitShare": "His share of the profit",
+    "buyoutGain": "Agreed price above what he paid",
+    "balance": "Owed to him",
+    "status_ACTIVE": "Partner in the car",
+    "status_SETTLED": "Settled at the sale",
+    "status_BOUGHT_OUT": "Showroom bought his share",
+    "rulesActive": "When the car is sold for cash: profit = price − full cost; the showroom first takes its management share, the rest is split by each side's share of the cost. A loss is split by the shares of the cost only. Before selling on installments, the showroom must first buy his share.",
+    "rulesClosed": "His capital and his share are owed to him; he may take them now or later. A balance left with the showroom earns nothing.",
+    "money_CONTRIBUTION": "He pays in",
+    "money_PAYOUT": "Pay him",
+    "limit_CONTRIBUTION": "Part of the car's cost he has not paid",
+    "limit_PAYOUT": "Owed to him",
+    "kind_CONTRIBUTION": "Paid in",
+    "kind_PAYOUT": "Paid to him",
+    "buyoutTitle": "Buy his share",
+    "buyoutHint": "Needed before selling this car on installments: the showroom buys his share of the car for an agreed price, then sells the whole car for its own account. The price becomes his balance.",
+    "buyoutPrice": "Agreed price for his share"
   }
 }

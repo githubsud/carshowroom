@@ -22,7 +22,8 @@ export type PostingKind =
   | 'receipt'
   | 'paperAction'
   | 'consignment'
-  | 'externalSale';
+  | 'externalSale'
+  | 'carPartner';
 
 export interface Option {
   value: string;
