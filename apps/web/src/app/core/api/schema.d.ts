@@ -2921,6 +2921,8 @@ export interface components {
             partner_name_en: string | null;
             /** Profit Share */
             profit_share: string | null;
+            /** Purchase Price */
+            purchase_price?: string | null;
             /** Sale Id */
             sale_id: string | null;
             /**

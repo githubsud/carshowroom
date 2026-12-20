@@ -218,7 +218,7 @@ export class CarPartnerPanelComponent {
     if (this.moneyMode() === 'PAYOUT') {
       return s.balance;
     }
-    const rest = Number(s.car_cost ?? '0') - Number(s.capital);
+    const rest = Number(s.purchase_price ?? '0') - Number(s.capital);
     return Math.max(rest, 0).toFixed(2);
   });
 

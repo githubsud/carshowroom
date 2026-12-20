@@ -24,6 +24,7 @@ from tests.integration.test_vehicles_sales import (
     OWNER_ID,
     _car_ledger,
     _customer,
+    _expense,
     _NoCipher,
     _owner_tx,
     _Rollback,
@@ -108,6 +109,28 @@ def test_cash_sale_settles_the_partner_and_a_cancellation_undoes_it(client: Test
             assert state is not None
             assert (state.status, state.balance) == ("ACTIVE", D("200000.00"))
             assert _car_ledger(conn, car, "CAR_PARTNER_PROFIT_SHARE") == D("0.00")
+            raise _Rollback
+
+    with pytest.raises(_Rollback):
+        scenario()
+
+
+def test_expenses_reduce_the_profit_but_not_his_share(client: TestClient) -> None:
+    """D-138: car 400,000, he pays 200,000 (50%); 20,000 of repairs go to the cost.
+    Sold for 480,000: profit 60,000, management 10% = 6,000, his half of 54,000 = 27,000."""
+
+    def scenario() -> None:
+        with _owner_tx(client) as conn:
+            car = _bought_car(conn)
+            _car_partner(conn, car)
+            _expense(conn, car, "maintenance", "20000")
+            state = car_partners.get_for_vehicle(conn, car)
+            assert state is not None
+            assert (state.capital_ratio_pct, state.purchase_price) == (D("50.00"), D("400000.00"))
+            sales.post_sale(conn, _draft(conn, car, "480000"), user_id=OWNER_ID, with_profit=True)
+            state = car_partners.get_for_vehicle(conn, car)
+            assert state is not None
+            assert state.profit_share == D("27000.00")
             raise _Rollback
 
     with pytest.raises(_Rollback):

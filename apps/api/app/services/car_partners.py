@@ -87,6 +87,18 @@ def balance(conn: Connection, partner_id: UUID, vehicle_id: UUID) -> Decimal:
     return Decimal(value)
 
 
+def purchase_price(conn: Connection, vehicle_id: UUID) -> Decimal:
+    """What the car was bought for (or taken in part-exchange at); D-138 shares follow it."""
+    value = conn.execute(
+        text(
+            "select coalesce(sum(price), 0) from public.vehicle_purchases "
+            "where vehicle_id = :vehicle and status = 'POSTED'"
+        ),
+        {"vehicle": vehicle_id},
+    ).scalar_one()
+    return Decimal(value)
+
+
 def _transactions(conn: Connection, vehicle_partner_id: UUID) -> list[CarPartnerTxOut]:
     rows = conn.execute(
         text(
@@ -114,9 +126,10 @@ def _out(conn: Connection, row: Any) -> CarPartnerOut:
         car_cost = vehicles.inventory_cost(conn, row["vehicle_id"])
     else:
         car_cost = row["car_cost_at_close"]
+    price = purchase_price(conn, row["vehicle_id"])
     ratio = None
-    if car_cost and car_cost > 0:
-        ratio = (min(paid_in, car_cost) * _HUNDRED / car_cost).quantize(Decimal("0.01"))
+    if price > 0:
+        ratio = (min(paid_in, price) * _HUNDRED / price).quantize(Decimal("0.01"))
     return CarPartnerOut(
         id=row["id"],
         vehicle_id=row["vehicle_id"],
@@ -131,6 +144,7 @@ def _out(conn: Connection, row: Any) -> CarPartnerOut:
         notes=row["notes"],
         capital=paid_in,
         balance=balance(conn, row["partner_id"], row["vehicle_id"]),
+        purchase_price=price if price > 0 else None,
         car_cost=car_cost,
         capital_ratio_pct=ratio,
         sale_id=row["sale_id"],
@@ -245,15 +259,15 @@ def _plan_tx(conn: Connection, info: finance.TenantInfo, vehicle_id: UUID, paylo
     if payload.kind == "CONTRIBUTION":
         _active(row)
         _check_car_open(vehicle)
-        cost = vehicles.inventory_cost(conn, vehicle_id)
-        if cost <= 0:
+        price = purchase_price(conn, vehicle_id)
+        if price <= 0:
             raise AppError("VEHICLE_COST_MISSING", "Record the purchase of this car first", status_code=422)
-        limit = cost - capital(conn, row["id"])
+        limit = price - capital(conn, row["id"])
         if payload.amount > limit:
-            # His share cannot be more than the whole car.
+            # His share cannot be more than the whole car (D-138: of its purchase price).
             raise AppError(
                 "CAR_PARTNER_OVER_COST",
-                "The partner cannot pay in more than the car costs",
+                "The partner cannot pay in more than the car's purchase price",
                 status_code=422,
                 details={"outstanding": f"{max(limit, ZERO):.2f}"},
             )
@@ -475,10 +489,11 @@ def plan_sale(
             details={"partner_name": row["partner_name_ar"]},
         )
     paid_in = capital(conn, row["id"])
+    price = purchase_price(conn, vehicle_id)
     split = split_profit(
         profit=profit,
-        capital=min(paid_in, cost),
-        car_cost=cost,
+        capital=min(paid_in, price),
+        car_price=price,
         management_pct=Decimal(row["management_share_pct"]),
     )
     return SaleSettlement(

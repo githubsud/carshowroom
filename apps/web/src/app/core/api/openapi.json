@@ -620,6 +620,21 @@
             ],
             "title": "Profit Share"
           },
+          "purchase_price": {
+            "anyOf": [
+              {
+                "examples": [
+                  "25000.00"
+                ],
+                "pattern": "^-?\\d{1,16}(\\.\\d{1,2})?$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Purchase Price"
+          },
           "sale_id": {
             "anyOf": [
               {

@@ -21,41 +21,42 @@ CASH = CashAccountRef(cash_account_id=uuid.uuid4(), ledger_account_id=uuid.uuid4
 def test_owner_example_half_capital_with_ten_percent_management() -> None:
     """The partner pays 500,000 of a 1,000,000 car sold for 1,200,000 (profit 200,000);
     the showroom takes 10% for managing (20,000), the rest 180,000 is split 50/50."""
-    split = split_profit(profit=D(200000), capital=D(500000), car_cost=D(1000000), management_pct=D(10))
+    split = split_profit(profit=D(200000), capital=D(500000), car_price=D(1000000), management_pct=D(10))
     assert split.management_share == D("20000.00")
     assert split.partner_share == D("90000.00")
     assert split.showroom_share == D("110000.00")
 
 
 def test_trader_partner_splits_by_capital_only() -> None:
-    split = split_profit(profit=D(200000), capital=D(500000), car_cost=D(1000000), management_pct=D(0))
+    split = split_profit(profit=D(200000), capital=D(500000), car_price=D(1000000), management_pct=D(0))
     assert split.partner_share == D("100000.00")
 
 
 def test_a_loss_follows_capital_and_takes_no_management_share() -> None:
     """SHARIA S-5: loss strictly by each side's share of the capital."""
-    split = split_profit(profit=D(-60000), capital=D(500000), car_cost=D(1000000), management_pct=D(15))
+    split = split_profit(profit=D(-60000), capital=D(500000), car_price=D(1000000), management_pct=D(15))
     assert split.management_share == D(0)
     assert split.partner_share == D("-30000.00")
     assert split.showroom_share == D("-30000.00")
 
 
-def test_expenses_paid_by_the_showroom_lower_the_partners_capital_share() -> None:
-    """Expenses go to the car's cost (D-136); if the partner did not pay into them,
-    his share of the capital is smaller: 500,000 of 1,250,000 = 40%."""
-    split = split_profit(profit=D(250000), capital=D(500000), car_cost=D(1250000), management_pct=D(0))
-    assert split.capital_ratio == D("0.4")
-    assert split.partner_share == D("100000.00")
+def test_expenses_come_off_the_profit_and_never_change_the_shares() -> None:
+    """D-138 (owner's answer): a 2,000,000 car, he paid 1,000,000; 100,000 of expenses
+    are added to the cost, so the profit is smaller, but the split stays 50/50."""
+    sale_price, full_cost = D(2400000), D(2100000)
+    split = split_profit(profit=sale_price - full_cost, capital=D(1000000), car_price=D(2000000), management_pct=D(0))
+    assert split.capital_ratio == D("0.5")
+    assert split.partner_share == D("150000.00")
 
 
 def test_rounding_is_half_up_to_cents() -> None:
-    split = split_profit(profit=D("100.01"), capital=D(1), car_cost=D(3), management_pct=D(0))
+    split = split_profit(profit=D("100.01"), capital=D(1), car_price=D(3), management_pct=D(0))
     assert split.partner_share == D("33.34")
 
 
 def test_capital_above_the_cost_is_refused() -> None:
     with pytest.raises(ValueError, match="between zero"):
-        split_profit(profit=D(1), capital=D(11), car_cost=D(10), management_pct=D(0))
+        split_profit(profit=D(1), capital=D(11), car_price=D(10), management_pct=D(0))
 
 
 def test_a_trader_cannot_have_a_management_share() -> None:

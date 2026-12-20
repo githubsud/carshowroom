@@ -37,15 +37,17 @@ class ShareSplit:
         return self.profit - self.partner_share
 
 
-def split_profit(*, profit: Decimal, capital: Decimal, car_cost: Decimal, management_pct: Decimal) -> ShareSplit:
-    """A profit: the showroom first takes its management share (a % of the profit,
-    never a fixed amount), the rest is split by each side's share of the capital.
-    A loss is split by the capital shares only, with no management share."""
-    if car_cost <= 0:
-        raise ValueError("the car has no cost")
-    if capital < 0 or capital > car_cost:
-        raise ValueError("the partner's capital must be between zero and the car's cost")
-    ratio = capital / car_cost
+def split_profit(*, profit: Decimal, capital: Decimal, car_price: Decimal, management_pct: Decimal) -> ShareSplit:
+    """D-138: his share is what he paid in ÷ the car's purchase price, fixed; expenses
+    come off the profit (price - full cost) and never change the shares. A profit: the
+    showroom first takes its management share (a % of the profit, never a fixed amount),
+    the rest is split by the shares. A loss is split by the shares only, with no
+    management share."""
+    if car_price <= 0:
+        raise ValueError("the car has no purchase price")
+    if capital < 0 or capital > car_price:
+        raise ValueError("the partner's capital must be between zero and the car's purchase price")
+    ratio = capital / car_price
     if profit > 0:
         management = quantize(profit * management_pct / _HUNDRED)
         partner = quantize((profit - management) * ratio)
@@ -127,7 +129,10 @@ class CarPartnerOut(BaseModel):
     """What the partner has paid in."""
     balance: Money
     """What the showroom owes him now (account 2610 for this car)."""
+    purchase_price: Money | None = None
+    """His share of the car is what he paid in ÷ this price (D-138)."""
     car_cost: Money | None = None
+    """The full cost with expenses; the expenses come off the profit."""
     capital_ratio_pct: Decimal | None = None
     sale_id: UUID | None
     profit_share: Money | None
