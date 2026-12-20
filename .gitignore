@@ -27,3 +27,6 @@ supabase/signing_keys.json
 .DS_Store
 Thumbs.db
 .idea/
+
+# Pilot business data shared by the El-Hout showroom: never commit.
+docs/El-Hout/
