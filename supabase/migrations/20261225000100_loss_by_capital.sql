@@ -6,6 +6,12 @@
 alter table public.profit_distributions
   add column split_basis text not null default 'OWNERSHIP' check (split_basis in ('OWNERSHIP', 'CAPITAL'));
 
+-- Per-car splits are provisional until the close corrects a net loss by capital.
+-- Carrying the loss forward would skip that correction, so the two never go together.
+alter table public.tenant_settings
+  add constraint tenant_settings_loss_by_capital
+  check (not (profit_policy = 'PER_CAR' and loss_handling = 'CARRY_FORWARD'));
+
 -- -----------------------------------------------------------------------------
 -- Grants (every migration ends with the full set).
 -- -----------------------------------------------------------------------------

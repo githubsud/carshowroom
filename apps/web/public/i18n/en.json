@@ -256,6 +256,7 @@
     "DISTRIBUTION_PERIOD_OVERLAP": "This period has already been distributed",
     "DISTRIBUTION_PERIOD_GAP": "The period must start right after the last distribution (or at the first activity)",
     "DISTRIBUTION_SHARES_MISSING": "Partner shares do not total 100% on some days of the period",
+    "PER_CAR_LOSS_CARRY_FORWARD": "With profit split at each car's sale, losses must be charged to the partners by capital; they cannot be carried forward.",
     "PARTNER_CAPITAL_MISSING": "The period ended in a loss, and a loss is split by capital. Record each partner's capital first.",
     "DISTRIBUTION_MISMATCH": "The profit allocated at the sales does not match the ledger. Nothing was posted.",
     "DISTRIBUTION_NOT_LATEST": "Reverse the later distributions first",

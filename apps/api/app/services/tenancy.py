@@ -5,7 +5,7 @@ from uuid import UUID
 
 from sqlalchemy import Connection, text
 
-from app.core.errors import not_found
+from app.core.errors import AppError, not_found
 from app.core.security import AuthenticatedUser
 from app.domain.tenancy import (
     MembershipOut,
@@ -114,5 +114,19 @@ def update_profile(conn: Connection, tenant_id: UUID, changes: TenantProfileUpda
 
 
 def update_settings(conn: Connection, tenant_id: UUID, changes: TenantSettingsUpdate) -> TenantOut:
-    _update(conn, "tenant_settings", "tenant_id", tenant_id, changes.model_dump(exclude_unset=True))
+    values = changes.model_dump(exclude_unset=True)
+    current = conn.execute(
+        text("select profit_policy, loss_handling from public.tenant_settings where tenant_id = :id for update"),
+        {"id": tenant_id},
+    ).mappings()
+    for row in current:
+        merged = {**row, **values}
+        if merged["profit_policy"] == "PER_CAR" and merged["loss_handling"] == "CARRY_FORWARD":
+            # A carried loss is never corrected by capital at the close (SHARIA R-1, D-140).
+            raise AppError(
+                "PER_CAR_LOSS_CARRY_FORWARD",
+                "With profit split per car, a loss must be charged to the partners by capital",
+                status_code=422,
+            )
+    _update(conn, "tenant_settings", "tenant_id", tenant_id, values)
     return load_tenant(conn, tenant_id)

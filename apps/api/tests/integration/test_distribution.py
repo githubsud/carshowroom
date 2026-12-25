@@ -14,8 +14,9 @@ from app.domain.distribution import DistributionIn
 from app.domain.finance import CashAccountIn, GeneralExpenseIn
 from app.domain.partners import PartnerIn, PartnerTransactionIn, ShareChangeIn
 from app.domain.sales import SaleCancelIn, SaleDraftIn
+from app.domain.tenancy import TenantSettingsUpdate
 from app.domain.vehicles import CustomerIn, PurchaseIn, VehicleIn
-from app.services import customers, distribution, finance, partners, reports, sales, vehicles
+from app.services import customers, distribution, finance, partners, reports, sales, tenancy, vehicles
 from tests.integration.conftest import FRESH_TENANT_ACTOR as OWNER
 from tests.integration.test_vehicles_sales import _NoCipher
 
@@ -215,6 +216,18 @@ def test_allocate_to_partners_charges_a_loss(fresh_tenant: tuple[Connection, uui
     assert (plan.distributed, plan.split_basis) == (D("-1000.00"), "CAPITAL")
     assert (shop.current("A"), shop.current("B")) == (D("-800.00"), D("-200.00"))
     assert "80.00%" in plan.summary_en
+
+
+def test_per_car_profit_cannot_carry_losses_forward(fresh_tenant: tuple[Connection, uuid.UUID]) -> None:
+    conn, tenant_id = fresh_tenant
+    for first, second in (
+        ({"profit_policy": "PER_CAR"}, {"loss_handling": "CARRY_FORWARD"}),
+        ({"profit_policy": "PERIODIC", "loss_handling": "CARRY_FORWARD"}, {"profit_policy": "PER_CAR"}),
+    ):
+        tenancy.update_settings(conn, tenant_id, TenantSettingsUpdate.model_validate(first))
+        with pytest.raises(AppError) as refused:
+            tenancy.update_settings(conn, tenant_id, TenantSettingsUpdate.model_validate(second))
+        assert refused.value.code == "PER_CAR_LOSS_CARRY_FORWARD"
 
 
 def test_a_loss_needs_capital_to_be_split(fresh_tenant: tuple[Connection, uuid.UUID]) -> None:
