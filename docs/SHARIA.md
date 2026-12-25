@@ -37,6 +37,7 @@ This file states principles and how the app applies them. It is **not a fatwa**:
 | Deposit (عربون) | Refunded or kept in full, as agreed (D-72; the pilot refunds) | §5, R-3 |
 | Selling a car | Only after its purchase is recorded; consigned cars as the owner's agent | S-4 |
 | Discount | A reduction of the price agreed at the sale (D-124) | — |
+| Loss of the showroom | A period's net loss is borne by each partner's capital, never by the agreed profit percentages (D-140) | S-5 |
 | Partner loans | No interest; repayment never more than owed (D-63) | S-7 |
 | Partner in one car | Profit by capital share after the showroom's management share (a % of the profit, never a fixed fee); a loss by capital share only; no guaranteed return; a balance left with the showroom earns nothing. Before an installment sale the showroom buys his share of the car (D-137) | S-5, §5 R-5, R-8 |
 | Receivables and cheques | Never sold or discounted | S-8 |
@@ -60,7 +61,7 @@ This file states principles and how the app applies them. It is **not a fatwa**:
 
 | # | Point | Current behaviour | Proposed handling |
 |---|---|---|---|
-| R-1 | **Loss sharing between partners.** In a partnership, loss must follow each partner's share of the capital; profit may follow an agreed ratio | Profit and loss are both split by the ownership % entered for the partners (D-40, loss handling `ALLOCATE_TO_PARTNERS`). That % is set by hand and may differ from the capital each partner put in | **To fix before a showroom with partners goes live:** split losses by capital ratio (or require the ownership % to equal the capital ratio). Confirm with the owner and a scholar. The pilot showroom says it has no partners (Q-04, to confirm) |
+| R-1 | **Loss sharing between partners.** In a partnership, loss must follow each partner's share of the capital; profit may follow an agreed ratio | **Fixed 2026-12-25 (D-140):** profit follows the agreed percentages; a period's net loss follows capital (3100, weighted by days). Losses distributed before that stay as posted. **Still open:** with `PER_CAR` **and** `CARRY_FORWARD` together, a car's loss is charged at the sale by the agreed percentages and is not corrected at the close, because the net loss is carried rather than split | Confirm with a scholar, including netting one car's loss against the others in the same period |
 | R-2 | **Pricing the installment difference by a percentage of the rest.** | The percentage is only a calculator: the result is a fixed amount agreed at the sale | Believed acceptable because the price is fixed once; confirm with a scholar |
 | R-3 | **Keeping a deposit (بيع العربون)** when the buyer withdraws | Allowed as a full forfeit (D-72) | Accepted by the Hanbali school and widely by contemporary scholars; confirm. The pilot refunds in practice |
 | R-4 | **Consignment at a net price** ("sell above X, keep the rest") | Supported (net-price terms, D-91) | Discussed by the scholars; many permit it when the net is known. Confirm |
@@ -70,7 +71,8 @@ This file states principles and how the app applies them. It is **not a fatwa**:
 | R-10 | **Waiving a car partner's small loss share** (D-138: "we don't charge him 5,000 or 10,000") | Not built | Permissible as a voluntary gift **after** the loss is known (تبرع). It must never be promised in advance, since a promise to cover his loss guarantees his capital. Confirm; if built, it is a separate, optional action after the sale |
 | R-6 | **Bank interest received** on a showroom's bank account | No account for it | If it ever arises, record it apart (not as profit) for purification/charity; never in distributable profit. Confirm the treatment |
 | R-7 | **Recharging bounced-cheque charges to the customer** | Optional, actual amount only (P-07) | Confirm that recovering the actual bank charge is acceptable |
+| R-11 | **Profit share above the capital share for a partner who does not work.** Many scholars do not allow a partner who does not work in the business to take a bigger part of the profit than his part of the capital | The app accepts any agreed percentages (total 100%) and does not block it | For the scholar. If confirmed, warn or block when such a partner's percentage is above his capital share |
 
 ## 6. Related decisions
 
-D-130 (installment price difference recognised as sale profit at the sale), D-132 (this policy), D-136 to D-139 (car partners and financiers, R-5, R-8 to R-10), D-40 (profit and loss sharing, see R-1), D-63 (partner loans), D-72 (deposits), D-91 (consignment terms), P-07 (bank charges), Q-23 (no late fees).
+D-130 (installment price difference recognised as sale profit at the sale), D-132 (this policy), D-136 to D-139 (car partners and financiers, R-5, R-8 to R-10), D-40 and D-140 (profit and loss sharing, see R-1), D-63 (partner loans), D-72 (deposits), D-91 (consignment terms), P-07 (bank charges), Q-23 (no late fees).

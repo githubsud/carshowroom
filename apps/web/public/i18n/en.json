@@ -256,6 +256,8 @@
     "DISTRIBUTION_PERIOD_OVERLAP": "This period has already been distributed",
     "DISTRIBUTION_PERIOD_GAP": "The period must start right after the last distribution (or at the first activity)",
     "DISTRIBUTION_SHARES_MISSING": "Partner shares do not total 100% on some days of the period",
+    "PARTNER_CAPITAL_MISSING": "The period ended in a loss, and a loss is split by capital. Record each partner's capital first.",
+    "DISTRIBUTION_MISMATCH": "The profit allocated at the sales does not match the ledger. Nothing was posted.",
     "DISTRIBUTION_NOT_LATEST": "Reverse the later distributions first",
     "DISTRIBUTION_REVERSED": "This distribution is already reversed",
     "PERIOD_DISTRIBUTED": "Profit for this date has been distributed; nothing can be recorded on it",
@@ -984,6 +986,8 @@
     "expenses": "Costs and expenses",
     "net": "Net profit",
     "advance": "Allocated at sale",
+    "basisCapital": "Capital %",
+    "basisOwnership": "Agreed %",
     "amount": "Share",
     "confirm": "Confirm distribution",
     "posted": "Period closed and profit distributed",
@@ -1010,7 +1014,7 @@
     "distribution_frequency_QUARTERLY": "Quarterly",
     "distribution_frequency_YEARLY": "Yearly",
     "loss_handling": "Losses",
-    "loss_handling_hint": "Charged to partners' current accounts, or carried forward against future profit.",
+    "loss_handling_hint": "Charged to the partners by each one's capital, or carried forward against future profit.",
     "loss_handling_ALLOCATE_TO_PARTNERS": "Charge to partners",
     "loss_handling_CARRY_FORWARD": "Carry forward",
     "prorata_method": "When shares change mid-period",
@@ -1180,9 +1184,9 @@
     "PERIODIC": "Profits add up until the period is closed. At close: net profit = profit on cars sold + other income − general expenses, split by the shares. Example: a period nets {{profit}} → a partner with {{share}} gets {{part}}.",
     "expenses_PER_CAR": "General expenses (rent, salaries, power…) and other income are settled at period close by the same shares.",
     "expenses_PERIODIC": "Each car's own expenses are part of its cost; general expenses are deducted from the period's profit before it is split.",
-    "loss_ALLOCATE_TO_PARTNERS": "If a period makes a loss, it is charged to the partners by their shares ({{share}}) on their current accounts.",
+    "loss_ALLOCATE_TO_PARTNERS": "If a period ends in a net loss, each partner bears it by the capital they put in (weighted by days), not by the agreed profit share. One car's loss is first covered by the profit on the others.",
     "loss_CARRY_FORWARD": "If a period makes a loss, it is carried forward and deducted from later periods' profit before distribution.",
-    "sharia": "In Sharia, profit follows the agreed ratio and loss follows each partner's capital, so keep each partner's share here equal to their share of the capital."
+    "sharia": "In Sharia, profit follows the agreed ratio and loss follows each partner's capital, so record every partner's capital under Partners."
   },
   "carPartners": {
     "title": "Partner in this car",

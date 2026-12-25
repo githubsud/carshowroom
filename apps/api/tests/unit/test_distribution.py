@@ -9,9 +9,11 @@ from decimal import Decimal
 import pytest
 
 from app.domain.distribution import (
+    CapitalMovement,
     DistributionError,
     ShareRow,
     allocate,
+    capital_weights,
     day_weights,
     round_shares,
     segments,
@@ -44,6 +46,39 @@ def test_a_loss_is_allocated_with_the_same_weights() -> None:
         B: money("-30.00"),
         C: money("-20.00"),
     }
+
+
+def test_a_net_loss_follows_the_capital_not_the_agreed_percentages() -> None:
+    parts = segments([ShareRow(A, Decimal(50), JAN1, None), ShareRow(B, Decimal(50), JAN1, None)], JAN1, JAN31)
+    weights = capital_weights(
+        parts, [CapitalMovement(A, JAN1, money("700000")), CapitalMovement(B, JAN1, money("300000"))]
+    )
+    assert allocate(money("-100000.00"), weights, "LARGEST_REMAINDER") == {A: money("-70000.00"), B: money("-30000.00")}
+
+
+def test_capital_counts_for_the_days_it_was_there() -> None:
+    parts = segments(
+        [ShareRow(A, Decimal(50), JAN1, None), ShareRow(B, Decimal(50), JAN1, None)], JAN1, date(2026, 1, 30)
+    )
+    movements = [
+        CapitalMovement(A, date(2025, 6, 1), money("100")),  # there before the period: 30 days
+        CapitalMovement(B, JAN16, money("300")),  # 15 of the 30 days
+        CapitalMovement(B, date(2026, 1, 21), money("-300")),  # and withdrawn after 5
+    ]
+    # A: 100 x 30 = 3000; B: 300 x 5 = 1500.
+    assert {k: v.quantize(Decimal("0.01")) for k, v in capital_weights(parts, movements).items()} == {
+        A: Decimal("66.67"),
+        B: Decimal("33.33"),
+    }
+
+
+def test_no_capital_or_overdrawn_capital_bears_no_loss() -> None:
+    parts = segments([ShareRow(A, Decimal(50), JAN1, None), ShareRow(B, Decimal(50), JAN1, None)], JAN1, JAN31)
+    movements = [CapitalMovement(A, JAN1, money("10")), CapitalMovement(B, JAN1, money("-5"))]
+    assert capital_weights(parts, movements) == {A: Decimal(100), B: Decimal(0)}
+    with pytest.raises(DistributionError) as missing:
+        capital_weights(parts, [])
+    assert missing.value.code == "PARTNER_CAPITAL_MISSING"
 
 
 def test_day_weighted_example_from_accounting() -> None:

@@ -63,7 +63,8 @@ import { ReportsService } from './reports.service';
         </div>
         <p-table [value]="p.lines" styleClass="p-datatable-sm" data-testid="dist-lines">
           <ng-template #header>
-            <tr><th>{{ 'partners.partner' | transloco }}</th><th class="num">%</th>
+            <tr><th>{{ 'partners.partner' | transloco }}</th><th class="num" data-testid="dist-basis">
+              {{ (p.split_basis === 'CAPITAL' ? 'distribution.basisCapital' : 'distribution.basisOwnership') | transloco }}</th>
               <th class="num">{{ 'distribution.amount' | transloco }}</th></tr>
           </ng-template>
           <ng-template #body let-line>

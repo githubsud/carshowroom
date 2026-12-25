@@ -4059,6 +4059,11 @@ export interface components {
              */
             rounding_remainder: "LARGEST_REMAINDER" | "LARGEST_SHARE";
             /**
+             * Split Basis
+             * @enum {string}
+             */
+            split_basis: "OWNERSHIP" | "CAPITAL";
+            /**
              * Status
              * @enum {string}
              */
@@ -4140,6 +4145,11 @@ export interface components {
              * @enum {string}
              */
             rounding_remainder: "LARGEST_REMAINDER" | "LARGEST_SHARE";
+            /**
+             * Split Basis
+             * @enum {string}
+             */
+            split_basis: "OWNERSHIP" | "CAPITAL";
             /** Summary Ar */
             summary_ar: string;
             /** Summary En */

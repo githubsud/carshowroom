@@ -1129,13 +1129,18 @@ def profit_distribution(
     *, entry_date: date, shares: Sequence[tuple[UUID, Decimal]], description: str, source_id: UUID | None
 ) -> EntryDraft:
     """Rule 22 — distribute undistributed profit: Dr 3300 / Cr 3200 per partner.
-    P-09 (approved as option D-40): a loss is the opposite, Dr 3200 per partner / Cr 3300."""
+    P-09 (approved as option D-40): a loss is the opposite, Dr 3200 per partner / Cr 3300.
+    D-140: when the sales already allocated the whole loss, only the correction
+    between partners is left (Dr 3200 / Cr 3200), with nothing on 3300."""
     partner_lines = _partner_lines("PARTNER_CURRENT", shares)
     total = sum((line.credit - line.debit for line in partner_lines), ZERO)
-    if not partner_lines or total == 0:
+    if not partner_lines:
         raise LedgerRuleError("nothing to distribute")
-    retained = _signed(Account.system("RETAINED_EARNINGS"), -total)
-    lines = [retained, *partner_lines] if total > 0 else [*partner_lines, retained]
+    if total == 0:
+        lines = sorted(partner_lines, key=lambda line: line.debit == 0)
+    else:
+        retained = _signed(Account.system("RETAINED_EARNINGS"), -total)
+        lines = [retained, *partner_lines] if total > 0 else [*partner_lines, retained]
     draft = EntryDraft(
         entry_date=entry_date,
         description=description,

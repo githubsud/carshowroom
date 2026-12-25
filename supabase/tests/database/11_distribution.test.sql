@@ -3,7 +3,7 @@
 -- by being reversed as a whole.
 begin;
 set local search_path = public, extensions;
-select plan(7);
+select plan(8);
 
 insert into public.tenants (id, name_ar, country_code, currency_code, timezone) values
   ('aaaaaaaa-0000-0000-0000-0000000000ab', 'معرض التوزيع', 'EG', 'EGP', 'Africa/Cairo');
@@ -25,6 +25,9 @@ insert into public.profit_distributions
    net_profit, distributed, closing_journal_entry_id)
 select 'ad100000-0000-0000-0000-000000000001', 'aaaaaaaa-0000-0000-0000-0000000000ab', current_date - 30, current_date - 5,
        'PERIODIC', 'DAY_WEIGHTED', 'LARGEST_REMAINDER', 'ALLOCATE_TO_PARTNERS', 100, 0, journal_entry_id from closing;
+
+select is((select split_basis from public.profit_distributions where id = 'ad100000-0000-0000-0000-000000000001'),
+  'OWNERSHIP', 'a distribution without a basis (posted before D-140) keeps the ownership basis');
 
 select throws_ok(
   $$ insert into public.profit_distributions

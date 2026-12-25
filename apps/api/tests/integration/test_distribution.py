@@ -51,8 +51,8 @@ class _Showroom:
             ),
         )
 
-    def contribute(self, day: date, amount: str) -> None:
-        first = next(iter(self.partners.values()))
+    def contribute(self, day: date, amount: str, key: str | None = None) -> None:
+        first = self.partners[key] if key else next(iter(self.partners.values()))
         partners.record_transaction(
             self.conn,
             first,
@@ -207,11 +207,59 @@ def test_loss_is_charged_to_partners_or_carried_forward(fresh_tenant: tuple[Conn
 def test_allocate_to_partners_charges_a_loss(fresh_tenant: tuple[Connection, uuid.UUID]) -> None:
     conn, _ = fresh_tenant
     start, _, end = _days(conn)
-    shop = _Showroom(conn, {"A": "70", "B": "30"}, start)
+    # Profit is agreed 50/50, but A put in 1,000,000 and B 250,000 (SHARIA R-1, D-140).
+    shop = _Showroom(conn, {"A": "50", "B": "50"}, start)
+    shop.contribute(start, "250000", "B")
     shop.expense(start, "1000")
     plan = distribution.post(conn, DistributionIn(period_from=start, period_to=end), user_id=OWNER).document
-    assert plan.distributed == D("-1000.00")
-    assert (shop.current("A"), shop.current("B")) == (D("-700.00"), D("-300.00"))
+    assert (plan.distributed, plan.split_basis) == (D("-1000.00"), "CAPITAL")
+    assert (shop.current("A"), shop.current("B")) == (D("-800.00"), D("-200.00"))
+    assert "80.00%" in plan.summary_en
+
+
+def test_a_loss_needs_capital_to_be_split(fresh_tenant: tuple[Connection, uuid.UUID]) -> None:
+    conn, _ = fresh_tenant
+    start, _, end = _days(conn)
+    shop = _Showroom(conn, {"A": "50", "B": "50"}, start)
+    shop.set_shares(start + timedelta(days=1), {"B": "100"})  # B owns it all but put nothing in
+    shop.expense(start + timedelta(days=1), "1000")
+    # A's million still counts for the one day A was a partner.
+    plan = distribution.preview(conn, DistributionIn(period_from=start, period_to=end))
+    assert {line.partner_id: line.amount for line in plan.lines} == {
+        shop.partners["A"]: D("-1000.00"),
+        shop.partners["B"]: 0,
+    }
+    with pytest.raises(AppError) as missing:
+        distribution.preview(conn, DistributionIn(period_from=start + timedelta(days=1), period_to=end))
+    assert missing.value.code == "PARTNER_CAPITAL_MISSING"
+
+
+def test_per_car_splits_are_corrected_when_the_period_ends_in_a_loss(
+    fresh_tenant: tuple[Connection, uuid.UUID],
+) -> None:
+    conn, _ = fresh_tenant
+    start, middle, end = _days(conn)
+    _settings(conn, profit_policy="PER_CAR")
+    shop = _Showroom(conn, {"A": "50", "B": "50"}, start)
+    shop.contribute(start, "250000", "B")
+    shop.sell_car(middle, "100000", "160000")
+    shop.sell_car(middle, "200000", "40000")
+    assert (shop.current("A"), shop.current("B")) == (D("-50000.00"), D("-50000.00"))  # provisional
+
+    # Net loss 100,000, all allocated at the sales: only the correction is posted.
+    result = distribution.post(conn, DistributionIn(period_from=start, period_to=end), user_id=OWNER)
+    plan = result.document
+    assert (plan.net_profit, plan.distributed, plan.split_basis) == (D("-100000.00"), 0, "CAPITAL")
+    assert (shop.current("A"), shop.current("B")) == (D("-80000.00"), D("-20000.00"))
+    assert shop.account("PROFIT_ALLOCATED_IN_ADVANCE") == 0
+    assert shop.account("RETAINED_EARNINGS") == 0
+
+    distribution.reverse(conn, plan.id, "إعادة فتح الفترة", user_id=OWNER)
+    assert (shop.current("A"), shop.current("B")) == (D("-50000.00"), D("-50000.00"))
+    # General expenses on top of the cars are part of the same net loss.
+    shop.expense(middle, "10000")
+    distribution.post(conn, DistributionIn(period_from=start, period_to=end), user_id=OWNER)
+    assert (shop.current("A"), shop.current("B")) == (D("-88000.00"), D("-22000.00"))
 
 
 def test_day_weighted_shares_when_ownership_changes(fresh_tenant: tuple[Connection, uuid.UUID]) -> None:

@@ -26,14 +26,18 @@ from sqlalchemy.exc import IntegrityError
 
 from app.core.errors import AppError, not_found
 from app.domain.distribution import (
+    CapitalMovement,
     DistributionError,
     DistributionIn,
     DistributionLineOut,
     DistributionOut,
     DistributionPlanOut,
+    RoundingMethod,
     Segment,
     ShareRow,
+    SplitBasis,
     allocate,
+    capital_weights,
     day_weights,
     round_shares,
     segments,
@@ -101,6 +105,62 @@ _ACCOUNT_BALANCE = text(
        and (cast(:since as date) is null or l.entry_date >= :since)
     """
 )
+
+
+_CAPITAL_MOVEMENTS = text(
+    """
+    select l.partner_id, l.entry_date, sum(l.credit - l.debit) as amount
+      from public.journal_lines l join public.ledger_accounts a on a.id = l.ledger_account_id
+     where a.system_key = 'PARTNER_CAPITAL' and l.entry_date <= :until
+     group by l.partner_id, l.entry_date
+    """
+)
+
+# What the sales of the period already put on each partner's current account (P-10).
+_ADVANCE_BY_PARTNER = text(
+    """
+    select l.partner_id, sum(l.credit - l.debit) as amount
+      from public.journal_lines l
+      join public.ledger_accounts a on a.id = l.ledger_account_id
+     where a.system_key = 'PARTNER_CURRENT' and l.entry_date between :date_from and :date_to
+       and exists (
+         select 1 from public.profit_allocations pa
+          where l.journal_entry_id in (pa.journal_entry_id, pa.reversal_entry_id))
+     group by l.partner_id
+    """
+)
+
+
+def _capital_split(conn: Connection, parts: list[Segment]) -> dict[UUID, Decimal]:
+    movements = [
+        CapitalMovement(r.partner_id, r.entry_date, Decimal(r.amount))
+        for r in conn.execute(_CAPITAL_MOVEMENTS, {"until": parts[-1].end})
+    ]
+    try:
+        return capital_weights(parts, movements)
+    except DistributionError as exc:
+        raise _app_error(exc) from exc
+
+
+def _loss_shares(
+    conn: Connection,
+    payload: DistributionIn,
+    net: Decimal,
+    weights: dict[UUID, Decimal],
+    method: RoundingMethod,
+    *,
+    per_car: bool,
+) -> dict[UUID, Decimal]:
+    """A net loss by capital, less what the sales already allocated to each partner:
+    those splits were provisional until the period's result was known (D-140)."""
+    shares = allocate(net, weights, method)
+    if not per_car:
+        return shares
+    advances = conn.execute(_ADVANCE_BY_PARTNER, {"date_from": payload.period_from, "date_to": payload.period_to})
+    for row in advances:
+        shares[row.partner_id] = shares.get(row.partner_id, ZERO) - Decimal(row.amount)
+        weights.setdefault(row.partner_id, ZERO)
+    return shares
 
 
 def _balance(conn: Connection, key: str, until: date, since: date | None = None) -> Decimal:
@@ -227,8 +287,15 @@ def _plan(conn: Connection, payload: DistributionIn) -> _Plan:
     method = settings["rounding_remainder"]
     carry_loss = settings["loss_handling"] == "CARRY_FORWARD" and distributable < 0
     to_partners = ZERO if carry_loss else distributable
+    # Profit follows the agreed percentages; a net loss follows the capital (SHARIA R-1, D-140).
+    by_capital = settings["loss_handling"] == "ALLOCATE_TO_PARTNERS" and net < 0
     shares: dict[UUID, Decimal] = dict.fromkeys(weights, ZERO)
-    if to_partners != 0:
+    if by_capital:
+        weights = _capital_split(conn, parts)
+        shares = _loss_shares(conn, payload, net, weights, method, per_car=per_car)
+        if sum(shares.values(), ZERO) != to_partners:
+            raise AppError("DISTRIBUTION_MISMATCH", "The per-car allocations do not match the ledger", status_code=409)
+    elif to_partners != 0:
         if settings["prorata_method"] == "SUB_PERIOD_PROFIT":
             amounts = _segment_amounts(conn, parts, payload.period_from, payload.period_to, per_car)
             amounts[0] += carried_in  # a loss carried in belongs to the start of the range
@@ -236,11 +303,11 @@ def _plan(conn: Connection, payload: DistributionIn) -> _Plan:
         else:
             shares = allocate(to_partners, weights, method)
     distribution = None
-    if to_partners != 0:
+    if any(amount != 0 for amount in shares.values()):
         distribution = rules.profit_distribution(
             entry_date=payload.period_to,
             shares=sorted(shares.items(), key=lambda item: -weights[item[0]]),
-            description=f"توزيع أرباح الفترة {label}",
+            description=f"{'توزيع خسارة' if by_capital else 'توزيع أرباح'} الفترة {label}",
             source_id=None,
         )
 
@@ -256,6 +323,7 @@ def _plan(conn: Connection, payload: DistributionIn) -> _Plan:
         for partner in sorted(weights, key=lambda p: -weights[p])
     ]
     carried_out = distributable if carry_loss else ZERO
+    basis: SplitBasis = "CAPITAL" if by_capital else "OWNERSHIP"
     out = DistributionPlanOut(
         period_from=payload.period_from,
         period_to=payload.period_to,
@@ -263,6 +331,7 @@ def _plan(conn: Connection, payload: DistributionIn) -> _Plan:
         prorata_method=settings["prorata_method"],
         rounding_remainder=method,
         loss_handling=settings["loss_handling"],
+        split_basis=basis,
         revenue=revenue,
         expenses=expenses,
         net_profit=net,
@@ -271,8 +340,8 @@ def _plan(conn: Connection, payload: DistributionIn) -> _Plan:
         distributed=to_partners,
         carried_out=carried_out,
         lines=lines,
-        summary_ar=_summary(info, net, advance, carried_in, to_partners, carried_out, lines, "ar"),
-        summary_en=_summary(info, net, advance, carried_in, to_partners, carried_out, lines, "en"),
+        summary_ar=_summary(info, net, advance, carried_in, to_partners, carried_out, lines, basis, "ar"),
+        summary_en=_summary(info, net, advance, carried_in, to_partners, carried_out, lines, basis, "en"),
     )
     return _Plan(out=out, closing=closing, netting=netting, distribution=distribution, weights=weights)
 
@@ -285,6 +354,7 @@ def _summary(
     distributed: Decimal,
     carried_out: Decimal,
     lines: list[DistributionLineOut],
+    basis: SplitBasis,
     language: Literal["ar", "en"],
 ) -> str:
     def m(value: Decimal) -> str:
@@ -297,7 +367,13 @@ def _summary(
             parts.append(f"منه {m(advance)} وُزّع مع بيع كل سيارة")
         if carried_in:
             parts.append(f"وخسارة مرحّلة {m(-carried_in)}")
-        if distributed:
+        if basis == "CAPITAL":
+            capital = "، ".join(f"{line.partner_name_ar} {ltr(f'{line.weight_pct:.2f}%')}" for line in lines)
+            parts.append(f"الخسارة على قدر رأس مال كل شريك: {capital}")
+            moves = "، ".join(f"{line.partner_name_ar} {m(line.amount)}" for line in lines if line.amount)
+            if moves:
+                parts.append(f"يُسجَّل على الحسابات الجارية: {moves}")
+        elif distributed:
             each = "، ".join(f"{line.partner_name_ar} {m(line.amount)}" for line in lines if line.amount)
             parts.append(f"يُوزَّع {m(distributed)} على حسابات الشركاء الجارية: {each}")
         if carried_out:
@@ -309,7 +385,15 @@ def _summary(
         parts.append(f"{m(advance)} of it was already allocated with each car sold")
     if carried_in:
         parts.append(f"a loss of {m(-carried_in)} carried in")
-    if distributed:
+    if basis == "CAPITAL":
+        capital = ", ".join(f"{line.partner_name_en or line.partner_name_ar} {line.weight_pct:.2f}%" for line in lines)
+        parts.append(f"the loss follows each partner's capital: {capital}")
+        moves = ", ".join(
+            f"{line.partner_name_en or line.partner_name_ar} {m(line.amount)}" for line in lines if line.amount
+        )
+        if moves:
+            parts.append(f"posted to the current accounts: {moves}")
+    elif distributed:
         each = ", ".join(
             f"{line.partner_name_en or line.partner_name_ar} {m(line.amount)}" for line in lines if line.amount
         )
@@ -345,11 +429,11 @@ def post(conn: Connection, payload: DistributionIn, *, user_id: UUID) -> Posting
                 """
                 insert into public.profit_distributions
                   (id, tenant_id, period_from, period_to, profit_policy, prorata_method, rounding_remainder,
-                   loss_handling, net_profit, allocated_in_advance, carried_in, distributed,
+                   loss_handling, split_basis, net_profit, allocated_in_advance, carried_in, distributed,
                    closing_journal_entry_id, netting_journal_entry_id, distribution_journal_entry_id, notes)
                 values (:id, private.current_tenant_id(), :period_from, :period_to, :profit_policy, :prorata_method,
-                        :rounding_remainder, :loss_handling, :net_profit, :allocated_in_advance, :carried_in,
-                        :distributed, :closing, :netting, :distribution, :notes)
+                        :rounding_remainder, :loss_handling, :split_basis, :net_profit, :allocated_in_advance,
+                        :carried_in, :distributed, :closing, :netting, :distribution, :notes)
                 """
             ),
             {
@@ -361,6 +445,7 @@ def post(conn: Connection, payload: DistributionIn, *, user_id: UUID) -> Posting
                         "prorata_method",
                         "rounding_remainder",
                         "loss_handling",
+                        "split_basis",
                         "net_profit",
                         "allocated_in_advance",
                         "carried_in",
@@ -451,6 +536,7 @@ def _out(conn: Connection, row: Any) -> DistributionOut:
         prorata_method=row["prorata_method"],
         rounding_remainder=row["rounding_remainder"],
         loss_handling=row["loss_handling"],
+        split_basis=row["split_basis"],
         revenue=Decimal(revenue_row.revenue),
         expenses=Decimal(revenue_row.expenses),
         net_profit=net,
@@ -459,8 +545,8 @@ def _out(conn: Connection, row: Any) -> DistributionOut:
         distributed=distributed,
         carried_out=carried_out,
         lines=lines,
-        summary_ar=_summary(info, net, advance, carried_in, distributed, carried_out, lines, "ar"),
-        summary_en=_summary(info, net, advance, carried_in, distributed, carried_out, lines, "en"),
+        summary_ar=_summary(info, net, advance, carried_in, distributed, carried_out, lines, row["split_basis"], "ar"),
+        summary_en=_summary(info, net, advance, carried_in, distributed, carried_out, lines, row["split_basis"], "en"),
         closing_entry_no=row["closing_entry_no"],
         distribution_entry_no=row["distribution_entry_no"],
         created_at=row["created_at"],

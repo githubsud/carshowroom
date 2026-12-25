@@ -98,6 +98,7 @@
 | BR-D3 | The distribution preview shows exactly what is posted; partner amounts add up to the cent | `distribution._plan` used by both; `round_shares` | unit `test_distribution.py`; full scenario ✅ |
 | BR-D4 | The full scenario of SPEC §7 matches the hand-calculated values exactly | the posting rules | `test_full_scenario_matches_the_hand_calculation` ✅ |
 | BR-D5 | Reports and alerts follow permissions: sales staff never receive profit, cost, cash or partner data | `REPORT_PERMISSIONS`; `attention.alerts(can)`; `dashboard.build(can)` | `test_reports.py` ✅ |
+| BR-D6 | A period's net loss is split by the partners' capital weighted by days, never by the agreed profit percentages (D-140) | `distribution._plan`; `capital_weights` | unit and integration `test_distribution.py` ✅ |
 
 ## Import and opening balances (Phase 8)
 

@@ -263,7 +263,7 @@ A consigned car's sale goes through `/sales` (rule 16, D-94); `SaleOut` carries 
 
 ### 3.9 Profit distribution
 
-**As built (Phase 7):** `GET /distributions` (`profit.distribute` or `partner.view_all`); `POST /distributions/preview` and `POST 💰 /distributions` (`profit.distribute`, Idempotency-Key) with `{period_from, period_to, notes?}` → plan / posted distribution with per-partner lines; `GET /distributions/{id}`; `POST /distributions/{id}/reverse` `{reason}` (latest only, D-102). Errors: `DISTRIBUTION_PERIOD_OVERLAP` 409, `DISTRIBUTION_PERIOD_GAP` 422, `DISTRIBUTION_SHARES_MISSING` 422, `DISTRIBUTION_NOT_LATEST` 409, `PERIOD_DISTRIBUTED` 422 (posting into a distributed date).
+**As built (Phase 7):** `GET /distributions` (`profit.distribute` or `partner.view_all`); `POST /distributions/preview` and `POST 💰 /distributions` (`profit.distribute`, Idempotency-Key) with `{period_from, period_to, notes?}` → plan / posted distribution with per-partner lines; `GET /distributions/{id}`; `POST /distributions/{id}/reverse` `{reason}` (latest only, D-102). Errors: `DISTRIBUTION_PERIOD_OVERLAP` 409, `DISTRIBUTION_PERIOD_GAP` 422, `DISTRIBUTION_SHARES_MISSING` 422, `PARTNER_CAPITAL_MISSING` 422 (a net loss is split by capital, D-140), `DISTRIBUTION_MISMATCH` 409, `DISTRIBUTION_NOT_LATEST` 409, `PERIOD_DISTRIBUTED` 422 (posting into a distributed date).
 
 | Method | Path | Perm | Request → Response |
 |---|---|---|---|

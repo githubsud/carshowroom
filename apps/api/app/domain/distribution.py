@@ -7,6 +7,8 @@ Pure arithmetic, unit-tested in tests/unit/test_distribution.py:
 * ``day_weights``: DAY_WEIGHTED pro-rata — each partner's % weighted by days.
 * ``sub_period_shares``: SUB_PERIOD_PROFIT — each stretch's own profit split by
   the shares in force in it.
+* ``capital_weights``: a net loss follows the money each partner put in, weighted
+  by days (SHARIA R-1, D-140), whatever the agreed profit percentages are.
 * ``round_shares`` / ``allocate``: cents that add up exactly, the remainder by
   LARGEST_REMAINDER (largest fractional part) or LARGEST_SHARE (largest %).
 """
@@ -25,6 +27,7 @@ from app.domain.vehicles import NoteText, ReasonText, StrictModel
 
 RoundingMethod = Literal["LARGEST_REMAINDER", "LARGEST_SHARE"]
 ProrataMethod = Literal["DAY_WEIGHTED", "SUB_PERIOD_PROFIT"]
+SplitBasis = Literal["OWNERSHIP", "CAPITAL"]
 _HUNDRED = Decimal(100)
 _ZERO = Decimal(0)
 
@@ -41,6 +44,13 @@ class ShareRow:
     percentage: Decimal
     effective_from: date
     effective_to: date | None
+
+
+@dataclass(frozen=True)
+class CapitalMovement:
+    partner_id: UUID
+    on: date
+    amount: Decimal
 
 
 @dataclass(frozen=True)
@@ -93,6 +103,33 @@ def day_weights(parts: Sequence[Segment]) -> dict[UUID, Decimal]:
         for partner, pct in part.shares.items():
             weights[partner] = weights.get(partner, _ZERO) + pct * part.days
     return {partner: value / total_days for partner, value in weights.items()}
+
+
+def _capital_days(movements: Sequence[CapitalMovement], start: date, end: date) -> Decimal:
+    """Capital x days over a stretch; money counts from the day it is paid in, a
+    withdrawal stops counting on its day, and an overdrawn capital counts as none."""
+    balance = sum((m.amount for m in movements if m.on <= start), _ZERO)
+    total, day = _ZERO, start
+    for movement in sorted((m for m in movements if start < m.on <= end), key=lambda m: m.on):
+        total += max(balance, _ZERO) * (movement.on - day).days
+        balance += movement.amount
+        day = movement.on
+    return total + max(balance, _ZERO) * ((end - day).days + 1)
+
+
+def capital_weights(parts: Sequence[Segment], movements: Sequence[CapitalMovement]) -> dict[UUID, Decimal]:
+    """Each partner's % of the capital, weighted by days while they were a partner."""
+    weights: dict[UUID, Decimal] = {}
+    for part in parts:
+        for partner in part.shares:
+            own = [m for m in movements if m.partner_id == partner]
+            weights[partner] = weights.get(partner, _ZERO) + _capital_days(own, part.start, part.end)
+    total = sum(weights.values(), _ZERO)
+    if total <= 0:
+        raise DistributionError(
+            "PARTNER_CAPITAL_MISSING", "a loss is split by capital, but no partner has capital recorded in the period"
+        )
+    return {partner: value * _HUNDRED / total for partner, value in weights.items()}
 
 
 def sub_period_shares(parts: Sequence[Segment], amounts: Sequence[Decimal]) -> dict[UUID, Decimal]:
@@ -166,6 +203,7 @@ class DistributionPlanOut(BaseModel):
     prorata_method: ProrataMethod
     rounding_remainder: RoundingMethod
     loss_handling: Literal["ALLOCATE_TO_PARTNERS", "CARRY_FORWARD"]
+    split_basis: SplitBasis
     revenue: Money
     expenses: Money
     net_profit: Money
